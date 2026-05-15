@@ -1,0 +1,19 @@
+node_modules
+.next
+out
+build
+dist
+coverage
+
+# Mirrored assets
+public/mirror-assets
+content/mirror-pages
+
+# Generated / lock files
+package-lock.json
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# Internal documentation kept verbatim
+docs/

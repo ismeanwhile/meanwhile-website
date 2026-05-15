@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.Ctuvb7eO.mjs";import{I as t,Z as n}from"./framer.CmssEtNn.mjs";var r,i,a,o=e((()=>{n(),t.loadFonts([]),r=[{explicitInter:!0,fonts:[]}],i=[`.framer-9WzrT .framer-styles-preset-1lfvafj:not(.rich-text-wrapper), .framer-9WzrT .framer-styles-preset-1lfvafj.rich-text-wrapper a { --framer-link-text-color: var(--token-d98a4c00-7e0c-42c7-87be-9d10760cb03b, #ed4b39); }`],a=`framer-9WzrT`}));export{o as i,i as n,r,a as t};
+//# sourceMappingURL=GYI1ReSS5.DHQA1jI_.mjs.map
