@@ -44,27 +44,31 @@ a[data-framer-name="Logo"] .svgContainer {
   background-size: contain !important;
 }
 
-/* Navbar hero info - align start text */
+/* Navbar info alignment */
 [data-framer-name="Info"] {
   align-items: flex-start !important;
-}
-
-[data-framer-name="Info"] .framer-gq4dwk {
   justify-content: flex-start !important;
-  width: auto !important;
 }
 
-[data-framer-name="Info"] > [data-framer-name="Date"] {
+[data-framer-name="Info"] > * {
+  align-self: flex-start !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
-  align-self: flex-start !important;
 }
 
-[data-framer-name="Info"] [data-framer-name="Location"] {
+[data-framer-name="Info"] [data-framer-name="Location"],
+[data-framer-name="Info"] [data-framer-name="Date"] {
   flex-shrink: 1 !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  text-align: left !important;
 }
 
-[data-framer-name="Info"] [data-framer-name="Location"] h3,
-[data-framer-name="Info"] [data-framer-name="Date"] h3 {
+[data-framer-name="Info"] [data-framer-name="Location"] :is(p, h1, h2, h3, h4, h5, h6, span),
+[data-framer-name="Info"] [data-framer-name="Date"] :is(p, h1, h2, h3, h4, h5, h6, span) {
   text-align: left !important;
+}
+
+[data-framer-name="Info"] [class*="framer-"] {
+  justify-content: flex-start !important;
 }
