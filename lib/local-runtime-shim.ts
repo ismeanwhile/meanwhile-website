@@ -1,3 +1,8 @@
+/**
+ * Runtime shim untuk mirror Framer.
+ * Rewrite fetch/XHR/script src dari remote Framer ke local mirror assets.
+ * Inject sekali di layout root, tidak perlu duplicate di mirror loader.
+ */
 export const localRuntimeShim = `
 (() => {
   const rewrites = [

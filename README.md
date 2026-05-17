@@ -36,6 +36,8 @@ npm run dev
 
 App runs at http://127.0.0.1:3000
 
+Production site: https://meanwhile.studio
+
 ## Scripts
 
 | Command                   | Description                           |

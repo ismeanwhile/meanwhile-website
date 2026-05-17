@@ -8,7 +8,7 @@ import{t as e}from"./rolldown-runtime.Ctuvb7eO.mjs";async function t(e,t,i){let 
 {\r
   "@context": "https://schema.org",\r
   "@type": "Blog",\r
-  "url": "https://meanwhile.design/blogs",\r
+  "url": "https://meanwhile.studio/blogs",\r
   "name": "Meanwhile Blog",\r
   "description": "Articles and insights on branding, UI/UX, motion design, AI workflows, and digital product development by Meanwhile Design."\r
 }\r
@@ -19,8 +19,8 @@ import{t as e}from"./rolldown-runtime.Ctuvb7eO.mjs";async function t(e,t,i){let 
   "@context": "https://schema.org",\r
   "@type": "BreadcrumbList",\r
   "itemListElement": [\r
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://meanwhile.design/" },\r
-    { "@type": "ListItem", "position": 2, "name": "Blogs", "item": "https://meanwhile.design/blogs" }\r
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://meanwhile.studio/" },\r
+    { "@type": "ListItem", "position": 2, "name": "Blogs", "item": "https://meanwhile.studio/blogs" }\r
   ]\r
 }\r
 <\/script>\r
