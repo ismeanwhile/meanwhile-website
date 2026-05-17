@@ -49,8 +49,13 @@ a[data-framer-name="Logo"] .svgContainer {
   align-items: flex-start !important;
 }
 
-[data-framer-name="Info"] [data-framer-name="Location"],
-[data-framer-name="Info"] [data-framer-name="Date"] {
+[data-framer-name="Info"] > :first-child {
+  align-items: center !important;
+  display: flex !important;
+  gap: 10px !important;
+}
+
+[data-framer-name="Info"] > [data-framer-name="Date"] {
   align-self: flex-start !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
