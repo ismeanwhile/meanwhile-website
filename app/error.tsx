@@ -1,12 +1,22 @@
 "use client";
 
-export default function Error({
-  error,
-  reset,
-}: {
+import { useEffect } from "react";
+
+interface ErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}
+
+export default function Error({ error, reset }: ErrorProps) {
+  useEffect(() => {
+    console.error("Error boundary caught:", error);
+  }, [error]);
+
+  const isDevelopment = process.env.NODE_ENV === "development";
+  const errorMessage = isDevelopment
+    ? error.message || "An unexpected error occurred."
+    : "An unexpected error occurred. Please try again.";
+
   return (
     <div
       style={{
@@ -23,9 +33,14 @@ export default function Error({
       }}
     >
       <h1 style={{ fontSize: "3rem", fontWeight: 700, margin: 0 }}>Something went wrong</h1>
-      <p style={{ fontSize: "1rem", color: "#999", marginTop: "1rem" }}>
-        {error.message || "An unexpected error occurred."}
-      </p>
+      <p style={{ fontSize: "1rem", color: "#999", marginTop: "1rem" }}>{errorMessage}</p>
+      {isDevelopment && error.digest && (
+        <p
+          style={{ fontSize: "0.75rem", color: "#666", marginTop: "1rem", fontFamily: "monospace" }}
+        >
+          Digest: {error.digest}
+        </p>
+      )}
       <button
         onClick={reset}
         style={{

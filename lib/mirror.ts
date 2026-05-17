@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
-import { localRuntimeShim } from "./local-runtime-shim";
 
 const contentRoot = path.join(process.cwd(), "content", "mirror-pages");
 
@@ -17,23 +16,35 @@ type MirrorPage = {
   ogImage?: string;
 };
 
-function normalizeSlug(slug?: string[]) {
+/**
+ * Normalize slug array: decode URI components, filter empty strings.
+ */
+function normalizeSlug(slug?: string[]): string[] {
   return (slug ?? []).filter(Boolean).map((part) => decodeURIComponent(part));
 }
 
-function routeFromSlug(slug?: string[]) {
+/**
+ * Convert slug array to route path.
+ */
+function routeFromSlug(slug?: string[]): string {
   const clean = normalizeSlug(slug);
   return clean.length === 0 ? "/" : `/${clean.join("/")}`;
 }
 
-function fileFromSlug(slug?: string[]) {
+/**
+ * Convert slug array to file system path.
+ */
+function fileFromSlug(slug?: string[]): string {
   const clean = normalizeSlug(slug);
   return clean.length === 0
     ? path.join(contentRoot, "index.html")
     : path.join(contentRoot, ...clean, "index.html");
 }
 
-function readHtml(filePath: string) {
+/**
+ * Read HTML file with path traversal protection.
+ */
+function readHtml(filePath: string): string | null {
   const resolved = path.resolve(filePath);
 
   if (!resolved.startsWith(path.resolve(contentRoot))) {
@@ -47,11 +58,17 @@ function readHtml(filePath: string) {
   return fs.readFileSync(resolved, "utf8");
 }
 
-function matchContent(html: string, pattern: RegExp) {
+/**
+ * Extract content from HTML using regex pattern.
+ */
+function matchContent(html: string, pattern: RegExp): string | undefined {
   return html.match(pattern)?.[1]?.trim();
 }
 
-function cleanHeadForRuntime(head: string) {
+/**
+ * Remove meta tags, title, and Framer edit/analytics scripts from head.
+ */
+function cleanHeadForRuntime(head: string): string {
   return head
     .replace(/<meta\b[^>]*>/gi, "")
     .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "")
@@ -59,17 +76,21 @@ function cleanHeadForRuntime(head: string) {
     .replace(/<script\b[^>]*contentsquare[\s\S]*?<\/script>/gi, "");
 }
 
-function normalizeRuntimeHtml(html: string) {
+/**
+ * Normalize relative asset paths from ./ to /.
+ */
+function normalizeRuntimeHtml(html: string): string {
   return html
     .replace(/\bhref=(["'])\.\/(?=[^"']*)/g, "href=$1/")
     .replace(/\bsrc=(["'])\.\/(?=[^"']*)/g, "src=$1/")
     .replace(/\bposter=(["'])\.\/(?=[^"']*)/g, "poster=$1/");
 }
 
-function injectRuntimeShim(html: string) {
-  return `<script>${localRuntimeShim}</script>${html}`;
-}
-
+/**
+ * Load and process mirror page HTML.
+ * Cached per slug to avoid repeated file I/O.
+ * Runtime shim injected globally via app/layout.tsx, tidak perlu duplicate di sini.
+ */
 export const getMirrorPage = cache((slug?: string[]): MirrorPage | null => {
   const source = readHtml(fileFromSlug(slug));
 
@@ -91,17 +112,21 @@ export const getMirrorPage = cache((slug?: string[]): MirrorPage | null => {
 
   return {
     route: routeFromSlug(slug),
-    html: injectRuntimeShim(normalizeRuntimeHtml(`${cleanHeadForRuntime(head)}${body}`)),
+    html: normalizeRuntimeHtml(`${cleanHeadForRuntime(head)}${body}`),
     title,
     description,
     ogImage,
   };
 });
 
+/**
+ * List all mirror pages for static generation.
+ * Walks content/mirror-pages directory and returns slug params for each index.html.
+ */
 export function listMirrorStaticParams(): MirrorRouteParams[] {
   const routes: MirrorRouteParams[] = [];
 
-  function walk(dir: string) {
+  function walk(dir: string): void {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name);
 

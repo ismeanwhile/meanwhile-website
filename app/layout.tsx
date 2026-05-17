@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { localRuntimeShim } from "@/lib/local-runtime-shim";
 import "./globals.css";
 
@@ -8,10 +7,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Meanwhile",
-    template: "%s",
+    default: "Meanwhile — Digital Innovation Partner",
+    template: "%s | Meanwhile",
   },
-  description: "Meanwhile mirror migrated to Next.js, React, and Tailwind CSS.",
+  description:
+    "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -19,6 +19,20 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "Meanwhile",
+    title: "Meanwhile — Digital Innovation Partner",
+    description:
+      "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@meanwhile",
+    creator: "@meanwhile",
   },
 };
 
@@ -35,10 +49,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <Script
+      <head suppressHydrationWarning>
+        <script
           id="local-runtime-shim"
-          strategy="beforeInteractive"
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: localRuntimeShim }}
         />
       </head>

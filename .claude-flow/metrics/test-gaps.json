@@ -1,0 +1,333 @@
+{
+  "timestamp": "2026-05-17T17:09:03.344Z",
+  "mode": "headless",
+  "workerType": "testgaps",
+  "model": "sonnet",
+  "durationMs": 279319,
+  "executionId": "testgaps_1779037464025_ox2jng",
+  "success": true,
+  "findings": {
+    "sections": [
+      {
+        "title": "1. Untested functions and classes",
+        "content": "\n",
+        "level": 2
+      },
+      {
+        "title": "`lib/mirror.ts`",
+        "content": "No tests found for any of these functions.\n\n",
+        "level": 3
+      },
+      {
+        "title": "Gap: `normalizeSlug` — `lib/mirror.ts:20`",
+        "content": "Risk:\n- encoded path segments\n- empty segments\n- undefined slug\n\nTest skeleton:\n```ts\nimport { describe, it, expect } from \"vitest\";\n// import { normalizeSlug } from \"@/lib/mirror\"; // needs export or test via public API\n\ndescribe(\"normalizeSlug\", () => {\n  it(\"returns empty array for undefined slug\", () => {\n    // expect(normalizeSlug(undefined)).toEqual([]);\n  });\n\n  it(\"filters empty segments\", () => {\n    // expect(normalizeSlug([\"\", \"blog\", \"\", \"post\"])).toEqual([\"blog\", \"post\"]);\n  });\n\n  it(\"decodes url-encoded segments\", () => {\n    // expect(normalizeSlug([\"ai%20labs\", \"about%2Fteam\"])).toEqual([\"ai labs\", \"about/team\"]);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `routeFromSlug` — `lib/mirror.ts:24`",
+        "content": "Risk:\n- home route handling\n- decoded slug join behavior\n\nTest skeleton:\n```ts\ndescribe(\"routeFromSlug\", () => {\n  it(\"returns root path for empty slug\", () => {\n    // expect(routeFromSlug([])).toBe(\"/\");\n  });\n\n  it(\"builds nested route from slug\", () => {\n    // expect(routeFromSlug([\"blog\", \"post\"])).toBe(\"/blog/post\");\n  });\n\n  it(\"uses decoded slug values\", () => {\n    // expect(routeFromSlug([\"ai%20labs\"])).toBe(\"/ai labs\");\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `fileFromSlug` — `lib/mirror.ts:29`",
+        "content": "Risk:\n- root path maps to `content/mirror-pages/index.html`\n- nested routes map to `.../index.html`\n\nTest skeleton:\n```ts\ndescribe(\"fileFromSlug\", () => {\n  it(\"maps empty slug to root index file\", () => {\n    // expect(fileFromSlug([])).toMatch(/content[\\\\/]+mirror-pages[\\\\/]+index\\.html$/);\n  });\n\n  it(\"maps nested slug to nested index file\", () => {\n    // expect(fileFromSlug([\"blog\", \"post\"])).toMatch(/blog[\\\\/]+post[\\\\/]+index\\.html$/);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `readHtml` — `lib/mirror.ts:36`",
+        "content": "Risk:\n- path traversal guard\n- missing file\n- directory instead of file\n\nTest skeleton:\n```ts\nimport fs from \"node:fs\";\n\ndescribe(\"readHtml\", () => {\n  it(\"returns null when file is outside content root\", () => {\n    // expect(readHtml(\"/tmp/evil.html\")).toBeNull();\n  });\n\n  it(\"returns null when file does not exist\", () => {\n    // expect(readHtml(\"content/mirror-pages/missing/index.html\")).toBeNull();\n  });\n\n  it(\"returns null when path points to directory\", () => {\n    // mock fs.existsSync/fs.statSync\n  });\n\n  it(\"returns file contents for valid html file\", () => {\n    // mock fs.existsSync/fs.statSync/fs.readFileSync\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `matchContent` — `lib/mirror.ts:50`",
+        "content": "Risk:\n- regex miss path\n- trim behavior\n\nTest skeleton:\n```ts\ndescribe(\"matchContent\", () => {\n  it(\"returns trimmed capture group\", () => {\n    // expect(matchContent(\"<title>  Hello  </title>\", /<title>([\\s\\S]*?)<\\/title>/i)).toBe(\"Hello\");\n  });\n\n  it(\"returns undefined when pattern does not match\", () => {\n    // expect(matchContent(\"<div>No title</div>\", /<title>([\\s\\S]*?)<\\/title>/i)).toBeUndefined();\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `cleanHeadForRuntime` — `lib/mirror.ts:54`",
+        "content": "Risk:\n- strips meta tags\n- strips title\n- strips targeted Framer/Contentsquare scripts\n- leaves unrelated tags intact\n\nTest skeleton:\n```ts\ndescribe(\"cleanHeadForRuntime\", () => {\n  it(\"removes meta and title tags\", () => {\n    const input = `<meta charset=\"utf-8\"><title>Hello</title><link rel=\"stylesheet\" href=\"/x.css\">`;\n    // expect(cleanHeadForRuntime(input)).toContain(`<link rel=\"stylesheet\" href=\"/x.css\">`);\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"<meta\");\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"<title\");\n  });\n\n  it(\"removes targeted third-party scripts only\", () => {\n    const input = `\n      <script src=\"https://framer.com/edit/init.mjs\"></script>\n      <script src=\"https://example.com/app.js\"></script>\n    `;\n    // expect(cleanHeadForRuntime(input)).toContain(\"example.com/app.js\");\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"framer.com/edit/init.mjs\");\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `normalizeRuntimeHtml` — `lib/mirror.ts:62`",
+        "content": "Risk:\n- rewrites relative `./` paths for `href`, `src`, `poster`\n- does not rewrite unrelated attrs\n\nTest skeleton:\n```ts\ndescribe(\"normalizeRuntimeHtml\", () => {\n  it(\"rewrites href src and poster attributes starting with ./\", () => {\n    const html = `<a href=\"./a\">x</a><img src=\"./b.png\"><video poster=\"./c.jpg\"></video>`;\n    // expect(normalizeRuntimeHtml(html)).toContain(`href=\"/a\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`src=\"/b.png\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`poster=\"/c.jpg\"`);\n  });\n\n  it(\"does not rewrite already absolute or root-relative paths\", () => {\n    const html = `<img src=\"/a.png\"><a href=\"https://example.com\">x</a>`;\n    // expect(normalizeRuntimeHtml(html)).toContain(`src=\"/a.png\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`href=\"https://example.com\"`);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `injectRuntimeShim` — `lib/mirror.ts:69`",
+        "content": "Risk:\n- shim ordering matters\n\nTest skeleton:\n```ts\ndescribe(\"injectRuntimeShim\", () => {\n  it(\"prepends runtime shim script before html\", () => {\n    const html = \"<div>body</div>\";\n    // const result = injectRuntimeShim(html);\n    // expect(result.startsWith(\"<script>\")).toBe(true);\n    // expect(result).toContain(html);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `getMirrorPage` — `lib/mirror.ts:73`",
+        "content": "Highest-value unit target.\n\nMissing tests:\n- page missing -> `null`\n- title fallback -> `\"Meanwhile\"`\n- description absent\n- og:image absent\n- `<body>` absent fallback to full source\n- html sanitization + runtime injection chain\n- route calculation for nested slug\n- cache consistency\n\nTest skeleton:\n```ts\nimport * as mirror from \"@/lib/mirror\";\n\ndescribe(\"getMirrorPage\", () => {\n  it(\"returns null when source file is missing\", () => {\n    // vi.spyOn(mirrorLikeInternals, \"readHtml\").mockReturnValue(null);\n    // expect(mirror.getMirrorPage([\"missing\"])).toBeNull();\n  });\n\n  it(\"extracts title, description, ogImage, route, and transformed html\", () => {\n    const source = `\n      <html>\n        <head>\n          <title>About</title>\n          <meta name=\"description\" content=\"About page\">\n          <meta property=\"og:image\" content=\"/og.png\">\n          <meta charset=\"utf-8\">\n        </head>\n        <body><img src=\"./hero.png\"></body>\n      </html>\n    `;\n    // mock file read path\n    // const page = mirror.getMirrorPage([\"about\"]);\n    // expect(page).toMatchObject({\n    //   route: \"/about\",\n    //   title: \"About\",\n    //   description: \"About page\",\n    //   ogImage: \"/og.png\",\n    // });\n    // expect(page?.html).toContain(`/hero.png`);\n    // expect(page?.html).not.toContain(`<meta charset=\"utf-8\">`);\n  });\n\n  it(\"falls back to default title when title tag is missing\", () => {\n    const source = `<html><head></head><body>Hello</body></html>`;\n    // expect(mirror.getMirrorPage([])?.title).toBe(\"Meanwhile\");\n  });\n\n  it(\"uses full source as body fallback when body tag is missing\", () => {\n    const source = `<div>orphan html</div>`;\n    // expect(mirror.getMirrorPage([])?.html).toContain(\"orphan html\");\n  });\n\n  it(\"returns same cached result for same slug\", () => {\n    // const a = mirror.getMirrorPage([\"about\"]);\n    // const b = mirror.getMirrorPage([\"about\"]);\n    // expect(a).toBe(b);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `listMirrorStaticParams` — `lib/mirror.ts:101`",
+        "content": "Missing tests:\n- root route `[]`\n- nested route splitting by path separator\n- ignores non-`index.html`\n- sorted output\n- recursive walk\n\nTest skeleton:\n```ts\ndescribe(\"listMirrorStaticParams\", () => {\n  it(\"returns root slug for content root index.html\", () => {\n    // mock fs.readdirSync tree\n    // expect(listMirrorStaticParams()).toContainEqual({ slug: [] });\n  });\n\n  it(\"returns nested slugs for nested index files\", () => {\n    // expect(listMirrorStaticParams()).toContainEqual({ slug: [\"blog\", \"post\"] });\n  });\n\n  it(\"ignores files other than index.html\", () => {\n    // expect(listMirrorStaticParams()).not.toContainEqual({ slug: [\"draft\"] });\n  });\n\n  it(\"sorts routes lexicographically\", () => {\n    // expect(listMirrorStaticParams()).toEqual([\n    //   { slug: [] },\n    //   { slug: [\"about\"] },\n    //   { slug: [\"blog\", \"a\"] },\n    // ]);\n  });\n});\n```\n\n---\n\n",
+        "level": 4
+      },
+      {
+        "title": "`app/[[...slug]]/page.tsx`",
+        "content": "No tests found.\n\n",
+        "level": 3
+      },
+      {
+        "title": "Gap: `generateStaticParams` — `app/[[...slug]]/page.tsx:11`",
+        "content": "Should verify passthrough to `listMirrorStaticParams`.\n\nTest skeleton:\n```ts\nimport { describe, it, expect, vi } from \"vitest\";\nimport * as mirror from \"@/lib/mirror\";\nimport { generateStaticParams } from \"@/app/[[...slug]]/page\";\n\ndescribe(\"generateStaticParams\", () => {\n  it(\"returns mirror static params\", () => {\n    vi.spyOn(mirror, \"listMirrorStaticParams\").mockReturnValue([{ slug: [\"about\"] }]);\n    expect(generateStaticParams()).toEqual([{ slug: [\"about\"] }]);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `generateMetadata` — `app/[[...slug]]/page.tsx:15`",
+        "content": "Missing tests:\n- page found\n- page missing returns `{}`\n- no `ogImage` -> `images: undefined`\n\nTest skeleton:\n```ts\nimport * as mirror from \"@/lib/mirror\";\nimport { generateMetadata } from \"@/app/[[...slug]]/page\";\n\ndescribe(\"generateMetadata\", () => {\n  it(\"returns empty object when page not found\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue(null);\n    await expect(generateMetadata({ params: Promise.resolve({ slug: [\"missing\"] }) })).resolves.toEqual({});\n  });\n\n  it(\"maps mirror page fields into metadata\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<div />\",\n      title: \"About\",\n      description: \"Desc\",\n      ogImage: \"/og.png\",\n    });\n    await expect(generateMetadata({ params: Promise.resolve({ slug: [\"about\"] }) })).resolves.toMatchObject({\n      title: \"About\",\n      description: \"Desc\",\n      openGraph: { images: [\"/og.png\"] },\n      twitter: { images: [\"/og.png\"] },\n    });\n  });\n\n  it(\"leaves image arrays undefined when ogImage missing\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<div />\",\n      title: \"About\",\n      description: \"Desc\",\n    });\n    const result = await generateMetadata({ params: Promise.resolve({ slug: [\"about\"] }) });\n    expect(result.openGraph?.images).toBeUndefined();\n    expect(result.twitter?.images).toBeUndefined();\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: default `Page` — `app/[[...slug]]/page.tsx:39`",
+        "content": "Missing tests:\n- renders HTML for valid page\n- calls `notFound()` for missing page\n- sets `data-next-mirror-route`\n\nTest skeleton:\n```ts\nimport { render, screen } from \"@testing-library/react\";\nimport * as mirror from \"@/lib/mirror\";\nimport { notFound } from \"next/navigation\";\nimport Page from \"@/app/[[...slug]]/page\";\n\nvi.mock(\"next/navigation\", () => ({\n  notFound: vi.fn(),\n}));\n\ndescribe(\"Page\", () => {\n  it(\"renders mirror html for valid page\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<p>About page</p>\",\n      title: \"About\",\n    });\n\n    const element = await Page({ params: Promise.resolve({ slug: [\"about\"] }) });\n    render(element);\n    expect(screen.getByText(\"About page\")).toBeInTheDocument();\n  });\n\n  it(\"calls notFound when page missing\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue(null);\n\n    await Page({ params: Promise.resolve({ slug: [\"missing\"] }) });\n    expect(notFound).toHaveBeenCalled();\n  });\n});\n```\n\n---\n\n",
+        "level": 4
+      },
+      {
+        "title": "Metadata generators",
+        "content": "\n",
+        "level": 3
+      },
+      {
+        "title": "Gap: `robots` — `app/robots.ts:3`",
+        "content": "Missing tests:\n- default localhost fallback\n- env-based URL\n- `/api/` disallow preserved\n\nTest skeleton:\n```ts\nimport robots from \"@/app/robots\";\n\ndescribe(\"robots\", () => {\n  it(\"uses default localhost sitemap when env missing\", () => {\n    delete process.env.NEXT_PUBLIC_SITE_URL;\n    expect(robots()).toMatchObject({\n      sitemap: \"http://127.0.0.1:3000/sitemap.xml\",\n    });\n  });\n\n  it(\"uses NEXT_PUBLIC_SITE_URL when present\", () => {\n    process.env.NEXT_PUBLIC_SITE_URL = \"https://meanwhile.so\";\n    expect(robots()).toMatchObject({\n      sitemap: \"https://meanwhile.so/sitemap.xml\",\n    });\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `sitemap` — `app/sitemap.ts:4`",
+        "content": "Missing tests:\n- home route priority `1.0`\n- nested route priority `0.8`\n- URL join correctness\n- env fallback\n- all params mapped\n\nTest skeleton:\n```ts\nimport * as mirror from \"@/lib/mirror\";\nimport sitemap from \"@/app/sitemap\";\n\ndescribe(\"sitemap\", () => {\n  it(\"builds sitemap entries from mirror params\", () => {\n    vi.spyOn(mirror, \"listMirrorStaticParams\").mockReturnValue([\n      { slug: [] },\n      { slug: [\"about\"] },\n    ]);\n\n    process.env.NEXT_PUBLIC_SITE_URL = \"https://meanwhile.so\";\n\n    const result = sitemap();\n    expect(result).toEqual([\n      expect.objectContaining({ url: \"https://meanwhile.so\", priority: 1 }),\n      expect.objectContaining({ url: \"https://meanwhile.so/about\", priority: 0.8 }),\n    ]);\n  });\n});\n```\n\n",
+        "level": 4
+      },
+      {
+        "title": "Gap: `layout` metadata + component — `app/layout.tsx:7-47`",
+        "content": "Missing tests:\n- `metadataBase` default/env path\n- root layout renders shim script and children\n- `viewport` shape\n\nTest skeleton:\n```ts\nimport { render, screen } from \"@testing-library/react\";\nimport RootLayout, { metadata, viewport } from \"@/app/layout\";\n\ndescribe(\"layout exports\", () => {\n  it(\"defines viewport config\", () => {\n    expect(viewport).toMatchObject({\n      width: \"device-width\",\n      initialScale: 1,\n      themeColor: \"#0d0d0d\",\n    });\n  });\n\n  it(\"renders children and runtime shim script\", () => {\n    render(RootLayout({ children: <div>child</div> }));\n    expect(screen.getByText(\"child\")).toBeInTheDocument();\n    expect(document.getElementById(\"local-runtime-shim\")).not.toBeNull();\n  });\n\n  it(\"uses metadata base from env fallback\", () => {\n    expect(metadata.description).toContain(\"Next.js\");\n  });\n});\n```\n\n---\n\n",
+        "level": 4
+      },
+      {
+        "title": "Error/loading/not-found UI",
+        "content": "\n",
+        "level": 3
+      },
+      {
+        "title": "Gap: `app/error.tsx:3`, `app/global-error.tsx:3`, `app/not-found.tsx:3`, `app/loading.tsx:1`",
+        "content": "Not heavy logic, but still missing smoke tests.\n\nTest skeleton:\n```ts\nimport { render, screen, fireEvent } from \"@testing-library/react\";\nimport ErrorPage from \"@/app/error\";\nimport GlobalError from \"@/app/global-error\";\nimport NotFound from \"@/app/not-found\";\nimport Loading from \"@/app/loading\";\n\ndescribe(\"error boundaries and fallback UI\", () => {\n  it(\"renders route error message and reset action\", () => {\n    const reset = vi.fn();\n    render(<ErrorPage error={new Error(\"Boom\")} reset={reset} />);\n    expect(screen.getByText(\"Boom\")).toBeInTheDocument();\n    fireEvent.click(screen.getByRole(\"button\", { name: /try again/i }));\n    expect(reset).toHaveBeenCalled();\n  });\n\n  it(\"renders fallback message when global error has empty message\", () => {\n    render(<GlobalError error={new Error(\"\")} reset={vi.fn()} />);\n    expect(screen.getByText(\"A critical error occurred.\")).toBeInTheDocument();\n  });\n\n  it(\"renders 404 recovery link\", () => {\n    render(<NotFound />);\n    expect(screen.getByRole(\"link\", { name: /back to home/i })).toHaveAttribute(\"href\", \"/\");\n  });\n\n  it(\"renders loading spinner\", () => {\n    const { container } = render(<Loading />);\n    expect(container.querySelector(\"style\")).not.toBeNull();\n  });\n});\n```\n\n---\n\n",
+        "level": 4
+      },
+      {
+        "title": "2. Edge cases not covered",
+        "content": "\n",
+        "level": 2
+      },
+      {
+        "title": "Slug decoding edge cases",
+        "content": "Files:\n- `lib/mirror.ts:20-33`\n- `app/[[...slug]]/page.tsx:16,40`\n\nMissing:\n- `%20`\n- `%2F`\n- empty array vs undefined\n- duplicate slashes via empty segments\n\nTest skeleton:\n```ts\ndescribe(\"slug edge cases\", () => {\n  it(\"handles undefined slug same as empty slug\", () => {\n    // expect(getMirrorPage(undefined)?.route).toBe(\"/\");\n  });\n\n  it(\"decodes encoded spaces in route\", () => {\n    // expect(getMirrorPage([\"ai%20labs\"])?.route).toBe(\"/ai labs\");\n  });\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "HTML parsing fallback paths",
+        "content": "Files:\n- `lib/mirror.ts:80-89`\n\nMissing:\n- no `<head>`\n- no `<body>`\n- no description meta\n- no og:image meta\n- malformed but readable HTML\n\nTest skeleton:\n```ts\ndescribe(\"html parsing fallbacks\", () => {\n  it(\"handles source without head tag\", () => {\n    // expect(getMirrorPage([\"x\"])?.title).toBe(\"Meanwhile\");\n  });\n\n  it(\"handles source without body tag\", () => {\n    // expect(getMirrorPage([\"x\"])?.html).toContain(\"content\");\n  });\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "Filesystem traversal and recursion",
+        "content": "Files:\n- `lib/mirror.ts:37-45,104-125`\n\nMissing:\n- path outside root\n- nested folders many levels deep\n- folders with no `index.html`\n\nTest skeleton:\n```ts\ndescribe(\"filesystem safety and walk\", () => {\n  it(\"rejects resolved path outside content root\", () => {\n    // expect(readHtml(\"../outside.html\")).toBeNull();\n  });\n\n  it(\"walks nested directories recursively\", () => {\n    // mock nested Dirent tree\n  });\n});\n```\n\n---\n\n",
+        "level": 3
+      },
+      {
+        "title": "3. Missing error handling tests",
+        "content": "\n",
+        "level": 2
+      },
+      {
+        "title": "`getMirrorPage` missing-source path",
+        "content": "File: `lib/mirror.ts:74-77`\n\nNeed:\n- verify `null` return when file absent\n- verify downstream route code handles it\n\nTest skeleton:\n```ts\nit(\"returns null for missing source and caller can handle it\", () => {\n  // expect(getMirrorPage([\"missing\"])).toBeNull();\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "`Page` not-found path",
+        "content": "File: `app/[[...slug]]/page.tsx:42-44`\n\nNeed:\n- assert `notFound()` path hit\n\nTest skeleton:\n```ts\nit(\"delegates missing page to next notFound\", async () => {\n  // mock getMirrorPage null\n  // expect(notFound).toHaveBeenCalled()\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "Metadata empty-state path",
+        "content": "File: `app/[[...slug]]/page.tsx:18-20`\n\nNeed:\n- page absent returns empty object, not partial metadata\n\nTest skeleton:\n```ts\nit(\"returns empty metadata for unknown slug\", async () => {\n  // expect(await generateMetadata(...)).toEqual({});\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "Runtime shim blocked network paths",
+        "content": "File: `lib/local-runtime-shim.ts:30-65`\n\nBig gap. No tests for:\n- blocked fetch returns 204\n- rewritten fetch URLs localize\n- blocked XHR rewritten to `data:text/plain,`\n- blocked script `src` replaced with data URL\n\nTest skeleton:\n```ts\ndescribe(\"localRuntimeShim behavior\", () => {\n  it(\"blocks fetch to configured prefixes\", async () => {\n    // mount shim in jsdom\n    // const res = await window.fetch(\"https://framer.com/edit/foo\");\n    // expect(res.status).toBe(204);\n  });\n\n  it(\"rewrites known remote asset urls to local mirror paths\", async () => {\n    // spy on original fetch\n    // await window.fetch(\"https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js\");\n    // expect(fetchSpy).toHaveBeenCalledWith(\"/mirror-assets/cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js\", undefined);\n  });\n\n  it(\"rewrites blocked script src assignments to inert data url\", () => {\n    // const script = document.createElement(\"script\");\n    // script.src = \"https://framer.com/edit/init.mjs\";\n    // expect(script.src).toContain(\"data:text/javascript\");\n  });\n});\n```\n\n---\n\n",
+        "level": 3
+      },
+      {
+        "title": "4. Integration test gaps",
+        "content": "\n",
+        "level": 2
+      },
+      {
+        "title": "Route-to-content integration",
+        "content": "Files:\n- `lib/mirror.ts`\n- `app/[[...slug]]/page.tsx`\n\nMissing:\n- real route slug resolves to actual mirrored HTML file\n- home route resolves root file\n- known missing route hits 404\n\nTest skeleton:\n```ts\ndescribe(\"mirror route integration\", () => {\n  it(\"renders known mirrored route from real content\", async () => {\n    // use actual about/blog route from content/mirror-pages\n    // render(await Page({ params: Promise.resolve({ slug: [\"about\"] }) }))\n    // assert page text unique to file\n  });\n\n  it(\"renders home route from root mirror file\", async () => {\n    // render(await Page({ params: Promise.resolve({ slug: [] }) }))\n  });\n\n  it(\"404s for route without mirrored content\", async () => {\n    // expect(notFound).toHaveBeenCalled()\n  });\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "Sitemap/robots integration with real content set",
+        "content": "Files:\n- `app/sitemap.ts`\n- `app/robots.ts`\n- `lib/mirror.ts`\n\nMissing:\n- sitemap count equals static params count\n- sitemap contains root and sample nested route\n- robots sitemap URL lines up with env\n\nTest skeleton:\n```ts\ndescribe(\"seo integration\", () => {\n  it(\"sitemap length matches mirror static params length\", () => {\n    // expect(sitemap().length).toBe(listMirrorStaticParams().length);\n  });\n\n  it(\"sitemap includes root and nested route\", () => {\n    // expect(urls).toContain(\"https://meanwhile.so\");\n    // expect(urls).toContain(\"https://meanwhile.so/about\");\n  });\n});\n```\n\n",
+        "level": 3
+      },
+      {
+        "title": "Error boundary rendering",
+        "content": "Files:\n- `app/error.tsx`\n- `app/global-error.tsx`\n\nMissing:\n- user-visible recovery path on actual render\n\nTest skeleton:\n```ts\ndescribe(\"error ui integration\", () => {\n  it(\"reset button remains clickable in both error boundaries\", () => {\n    // render each boundary, click button, assert reset called\n  });\n});\n```\n\n---\n\n",
+        "level": 3
+      },
+      {
+        "title": "5. Suggested test scenarios by priority",
+        "content": "\n",
+        "level": 2
+      },
+      {
+        "title": "Priority 1",
+        "content": "1. `getMirrorPage` happy path\n2. `getMirrorPage` missing file path\n3. `listMirrorStaticParams` recursion + sort\n4. `generateMetadata` found/missing cases\n5. `Page` render/notFound cases\n\n",
+        "level": 3
+      },
+      {
+        "title": "Priority 2",
+        "content": "6. `sitemap` root vs nested priority\n7. `robots` env fallback\n8. runtime HTML rewriting for `href/src/poster`\n9. `cleanHeadForRuntime` strip rules\n10. error/loading/not-found smoke tests\n\n",
+        "level": 3
+      },
+      {
+        "title": "Priority 3",
+        "content": "11. runtime shim blocking/rewriting behavior in jsdom\n12. real-content integration tests against `content/mirror-pages/**/index.html`\n\n---\n\n",
+        "level": 3
+      },
+      {
+        "title": "6. Missing test infra",
+        "content": "Repo currently has no visible app test setup in `package.json:6-17`. Likely need:\n- unit runner: Vitest or Jest\n- React DOM test env: jsdom\n- component utils: `@testing-library/react`\n- matchers: `@testing-library/jest-dom`\n\nMinimal starter skeleton:\n```ts\n// vitest.config.ts\nimport { defineConfig } from \"vitest/config\";\nimport path from \"node:path\";\n\nexport default defineConfig({\n  test: {\n    environment: \"jsdom\",\n    setupFiles: [\"./test/setup.ts\"],\n  },\n  resolve: {\n    alias: {\n      \"@\": path.resolve(__dirname, \".\"),\n    },\n  },\n});\n```\n\n```ts\n// test/setup.ts\nimport \"@testing-library/jest-dom\";\n```\n\nBiggest gap: `lib/mirror.ts` branch coverage. Next best step: add Vitest + cover `getMirrorPage`, `listMirrorStaticParams`, `generateMetadata`, `Page` first.",
+        "level": 2
+      }
+    ],
+    "codeBlocks": [
+      {
+        "language": "ts",
+        "code": "import { describe, it, expect } from \"vitest\";\n// import { normalizeSlug } from \"@/lib/mirror\"; // needs export or test via public API\n\ndescribe(\"normalizeSlug\", () => {\n  it(\"returns empty array for undefined slug\", () => {\n    // expect(normalizeSlug(undefined)).toEqual([]);\n  });\n\n  it(\"filters empty segments\", () => {\n    // expect(normalizeSlug([\"\", \"blog\", \"\", \"post\"])).toEqual([\"blog\", \"post\"]);\n  });\n\n  it(\"decodes url-encoded segments\", () => {\n    // expect(normalizeSlug([\"ai%20labs\", \"about%2Fteam\"])).toEqual([\"ai labs\", \"about/team\"]);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"routeFromSlug\", () => {\n  it(\"returns root path for empty slug\", () => {\n    // expect(routeFromSlug([])).toBe(\"/\");\n  });\n\n  it(\"builds nested route from slug\", () => {\n    // expect(routeFromSlug([\"blog\", \"post\"])).toBe(\"/blog/post\");\n  });\n\n  it(\"uses decoded slug values\", () => {\n    // expect(routeFromSlug([\"ai%20labs\"])).toBe(\"/ai labs\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"fileFromSlug\", () => {\n  it(\"maps empty slug to root index file\", () => {\n    // expect(fileFromSlug([])).toMatch(/content[\\\\/]+mirror-pages[\\\\/]+index\\.html$/);\n  });\n\n  it(\"maps nested slug to nested index file\", () => {\n    // expect(fileFromSlug([\"blog\", \"post\"])).toMatch(/blog[\\\\/]+post[\\\\/]+index\\.html$/);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import fs from \"node:fs\";\n\ndescribe(\"readHtml\", () => {\n  it(\"returns null when file is outside content root\", () => {\n    // expect(readHtml(\"/tmp/evil.html\")).toBeNull();\n  });\n\n  it(\"returns null when file does not exist\", () => {\n    // expect(readHtml(\"content/mirror-pages/missing/index.html\")).toBeNull();\n  });\n\n  it(\"returns null when path points to directory\", () => {\n    // mock fs.existsSync/fs.statSync\n  });\n\n  it(\"returns file contents for valid html file\", () => {\n    // mock fs.existsSync/fs.statSync/fs.readFileSync\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"matchContent\", () => {\n  it(\"returns trimmed capture group\", () => {\n    // expect(matchContent(\"<title>  Hello  </title>\", /<title>([\\s\\S]*?)<\\/title>/i)).toBe(\"Hello\");\n  });\n\n  it(\"returns undefined when pattern does not match\", () => {\n    // expect(matchContent(\"<div>No title</div>\", /<title>([\\s\\S]*?)<\\/title>/i)).toBeUndefined();\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"cleanHeadForRuntime\", () => {\n  it(\"removes meta and title tags\", () => {\n    const input = `<meta charset=\"utf-8\"><title>Hello</title><link rel=\"stylesheet\" href=\"/x.css\">`;\n    // expect(cleanHeadForRuntime(input)).toContain(`<link rel=\"stylesheet\" href=\"/x.css\">`);\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"<meta\");\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"<title\");\n  });\n\n  it(\"removes targeted third-party scripts only\", () => {\n    const input = `\n      <script src=\"https://framer.com/edit/init.mjs\"></script>\n      <script src=\"https://example.com/app.js\"></script>\n    `;\n    // expect(cleanHeadForRuntime(input)).toContain(\"example.com/app.js\");\n    // expect(cleanHeadForRuntime(input)).not.toContain(\"framer.com/edit/init.mjs\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"normalizeRuntimeHtml\", () => {\n  it(\"rewrites href src and poster attributes starting with ./\", () => {\n    const html = `<a href=\"./a\">x</a><img src=\"./b.png\"><video poster=\"./c.jpg\"></video>`;\n    // expect(normalizeRuntimeHtml(html)).toContain(`href=\"/a\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`src=\"/b.png\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`poster=\"/c.jpg\"`);\n  });\n\n  it(\"does not rewrite already absolute or root-relative paths\", () => {\n    const html = `<img src=\"/a.png\"><a href=\"https://example.com\">x</a>`;\n    // expect(normalizeRuntimeHtml(html)).toContain(`src=\"/a.png\"`);\n    // expect(normalizeRuntimeHtml(html)).toContain(`href=\"https://example.com\"`);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"injectRuntimeShim\", () => {\n  it(\"prepends runtime shim script before html\", () => {\n    const html = \"<div>body</div>\";\n    // const result = injectRuntimeShim(html);\n    // expect(result.startsWith(\"<script>\")).toBe(true);\n    // expect(result).toContain(html);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import * as mirror from \"@/lib/mirror\";\n\ndescribe(\"getMirrorPage\", () => {\n  it(\"returns null when source file is missing\", () => {\n    // vi.spyOn(mirrorLikeInternals, \"readHtml\").mockReturnValue(null);\n    // expect(mirror.getMirrorPage([\"missing\"])).toBeNull();\n  });\n\n  it(\"extracts title, description, ogImage, route, and transformed html\", () => {\n    const source = `\n      <html>\n        <head>\n          <title>About</title>\n          <meta name=\"description\" content=\"About page\">\n          <meta property=\"og:image\" content=\"/og.png\">\n          <meta charset=\"utf-8\">\n        </head>\n        <body><img src=\"./hero.png\"></body>\n      </html>\n    `;\n    // mock file read path\n    // const page = mirror.getMirrorPage([\"about\"]);\n    // expect(page).toMatchObject({\n    //   route: \"/about\",\n    //   title: \"About\",\n    //   description: \"About page\",\n    //   ogImage: \"/og.png\",\n    // });\n    // expect(page?.html).toContain(`/hero.png`);\n    // expect(page?.html).not.toContain(`<meta charset=\"utf-8\">`);\n  });\n\n  it(\"falls back to default title when title tag is missing\", () => {\n    const source = `<html><head></head><body>Hello</body></html>`;\n    // expect(mirror.getMirrorPage([])?.title).toBe(\"Meanwhile\");\n  });\n\n  it(\"uses full source as body fallback when body tag is missing\", () => {\n    const source = `<div>orphan html</div>`;\n    // expect(mirror.getMirrorPage([])?.html).toContain(\"orphan html\");\n  });\n\n  it(\"returns same cached result for same slug\", () => {\n    // const a = mirror.getMirrorPage([\"about\"]);\n    // const b = mirror.getMirrorPage([\"about\"]);\n    // expect(a).toBe(b);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"listMirrorStaticParams\", () => {\n  it(\"returns root slug for content root index.html\", () => {\n    // mock fs.readdirSync tree\n    // expect(listMirrorStaticParams()).toContainEqual({ slug: [] });\n  });\n\n  it(\"returns nested slugs for nested index files\", () => {\n    // expect(listMirrorStaticParams()).toContainEqual({ slug: [\"blog\", \"post\"] });\n  });\n\n  it(\"ignores files other than index.html\", () => {\n    // expect(listMirrorStaticParams()).not.toContainEqual({ slug: [\"draft\"] });\n  });\n\n  it(\"sorts routes lexicographically\", () => {\n    // expect(listMirrorStaticParams()).toEqual([\n    //   { slug: [] },\n    //   { slug: [\"about\"] },\n    //   { slug: [\"blog\", \"a\"] },\n    // ]);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import { describe, it, expect, vi } from \"vitest\";\nimport * as mirror from \"@/lib/mirror\";\nimport { generateStaticParams } from \"@/app/[[...slug]]/page\";\n\ndescribe(\"generateStaticParams\", () => {\n  it(\"returns mirror static params\", () => {\n    vi.spyOn(mirror, \"listMirrorStaticParams\").mockReturnValue([{ slug: [\"about\"] }]);\n    expect(generateStaticParams()).toEqual([{ slug: [\"about\"] }]);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import * as mirror from \"@/lib/mirror\";\nimport { generateMetadata } from \"@/app/[[...slug]]/page\";\n\ndescribe(\"generateMetadata\", () => {\n  it(\"returns empty object when page not found\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue(null);\n    await expect(generateMetadata({ params: Promise.resolve({ slug: [\"missing\"] }) })).resolves.toEqual({});\n  });\n\n  it(\"maps mirror page fields into metadata\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<div />\",\n      title: \"About\",\n      description: \"Desc\",\n      ogImage: \"/og.png\",\n    });\n    await expect(generateMetadata({ params: Promise.resolve({ slug: [\"about\"] }) })).resolves.toMatchObject({\n      title: \"About\",\n      description: \"Desc\",\n      openGraph: { images: [\"/og.png\"] },\n      twitter: { images: [\"/og.png\"] },\n    });\n  });\n\n  it(\"leaves image arrays undefined when ogImage missing\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<div />\",\n      title: \"About\",\n      description: \"Desc\",\n    });\n    const result = await generateMetadata({ params: Promise.resolve({ slug: [\"about\"] }) });\n    expect(result.openGraph?.images).toBeUndefined();\n    expect(result.twitter?.images).toBeUndefined();\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import { render, screen } from \"@testing-library/react\";\nimport * as mirror from \"@/lib/mirror\";\nimport { notFound } from \"next/navigation\";\nimport Page from \"@/app/[[...slug]]/page\";\n\nvi.mock(\"next/navigation\", () => ({\n  notFound: vi.fn(),\n}));\n\ndescribe(\"Page\", () => {\n  it(\"renders mirror html for valid page\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue({\n      route: \"/about\",\n      html: \"<p>About page</p>\",\n      title: \"About\",\n    });\n\n    const element = await Page({ params: Promise.resolve({ slug: [\"about\"] }) });\n    render(element);\n    expect(screen.getByText(\"About page\")).toBeInTheDocument();\n  });\n\n  it(\"calls notFound when page missing\", async () => {\n    vi.spyOn(mirror, \"getMirrorPage\").mockReturnValue(null);\n\n    await Page({ params: Promise.resolve({ slug: [\"missing\"] }) });\n    expect(notFound).toHaveBeenCalled();\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import robots from \"@/app/robots\";\n\ndescribe(\"robots\", () => {\n  it(\"uses default localhost sitemap when env missing\", () => {\n    delete process.env.NEXT_PUBLIC_SITE_URL;\n    expect(robots()).toMatchObject({\n      sitemap: \"http://127.0.0.1:3000/sitemap.xml\",\n    });\n  });\n\n  it(\"uses NEXT_PUBLIC_SITE_URL when present\", () => {\n    process.env.NEXT_PUBLIC_SITE_URL = \"https://meanwhile.so\";\n    expect(robots()).toMatchObject({\n      sitemap: \"https://meanwhile.so/sitemap.xml\",\n    });\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import * as mirror from \"@/lib/mirror\";\nimport sitemap from \"@/app/sitemap\";\n\ndescribe(\"sitemap\", () => {\n  it(\"builds sitemap entries from mirror params\", () => {\n    vi.spyOn(mirror, \"listMirrorStaticParams\").mockReturnValue([\n      { slug: [] },\n      { slug: [\"about\"] },\n    ]);\n\n    process.env.NEXT_PUBLIC_SITE_URL = \"https://meanwhile.so\";\n\n    const result = sitemap();\n    expect(result).toEqual([\n      expect.objectContaining({ url: \"https://meanwhile.so\", priority: 1 }),\n      expect.objectContaining({ url: \"https://meanwhile.so/about\", priority: 0.8 }),\n    ]);\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import { render, screen } from \"@testing-library/react\";\nimport RootLayout, { metadata, viewport } from \"@/app/layout\";\n\ndescribe(\"layout exports\", () => {\n  it(\"defines viewport config\", () => {\n    expect(viewport).toMatchObject({\n      width: \"device-width\",\n      initialScale: 1,\n      themeColor: \"#0d0d0d\",\n    });\n  });\n\n  it(\"renders children and runtime shim script\", () => {\n    render(RootLayout({ children: <div>child</div> }));\n    expect(screen.getByText(\"child\")).toBeInTheDocument();\n    expect(document.getElementById(\"local-runtime-shim\")).not.toBeNull();\n  });\n\n  it(\"uses metadata base from env fallback\", () => {\n    expect(metadata.description).toContain(\"Next.js\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "import { render, screen, fireEvent } from \"@testing-library/react\";\nimport ErrorPage from \"@/app/error\";\nimport GlobalError from \"@/app/global-error\";\nimport NotFound from \"@/app/not-found\";\nimport Loading from \"@/app/loading\";\n\ndescribe(\"error boundaries and fallback UI\", () => {\n  it(\"renders route error message and reset action\", () => {\n    const reset = vi.fn();\n    render(<ErrorPage error={new Error(\"Boom\")} reset={reset} />);\n    expect(screen.getByText(\"Boom\")).toBeInTheDocument();\n    fireEvent.click(screen.getByRole(\"button\", { name: /try again/i }));\n    expect(reset).toHaveBeenCalled();\n  });\n\n  it(\"renders fallback message when global error has empty message\", () => {\n    render(<GlobalError error={new Error(\"\")} reset={vi.fn()} />);\n    expect(screen.getByText(\"A critical error occurred.\")).toBeInTheDocument();\n  });\n\n  it(\"renders 404 recovery link\", () => {\n    render(<NotFound />);\n    expect(screen.getByRole(\"link\", { name: /back to home/i })).toHaveAttribute(\"href\", \"/\");\n  });\n\n  it(\"renders loading spinner\", () => {\n    const { container } = render(<Loading />);\n    expect(container.querySelector(\"style\")).not.toBeNull();\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"slug edge cases\", () => {\n  it(\"handles undefined slug same as empty slug\", () => {\n    // expect(getMirrorPage(undefined)?.route).toBe(\"/\");\n  });\n\n  it(\"decodes encoded spaces in route\", () => {\n    // expect(getMirrorPage([\"ai%20labs\"])?.route).toBe(\"/ai labs\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"html parsing fallbacks\", () => {\n  it(\"handles source without head tag\", () => {\n    // expect(getMirrorPage([\"x\"])?.title).toBe(\"Meanwhile\");\n  });\n\n  it(\"handles source without body tag\", () => {\n    // expect(getMirrorPage([\"x\"])?.html).toContain(\"content\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"filesystem safety and walk\", () => {\n  it(\"rejects resolved path outside content root\", () => {\n    // expect(readHtml(\"../outside.html\")).toBeNull();\n  });\n\n  it(\"walks nested directories recursively\", () => {\n    // mock nested Dirent tree\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "it(\"returns null for missing source and caller can handle it\", () => {\n  // expect(getMirrorPage([\"missing\"])).toBeNull();\n});"
+      },
+      {
+        "language": "ts",
+        "code": "it(\"delegates missing page to next notFound\", async () => {\n  // mock getMirrorPage null\n  // expect(notFound).toHaveBeenCalled()\n});"
+      },
+      {
+        "language": "ts",
+        "code": "it(\"returns empty metadata for unknown slug\", async () => {\n  // expect(await generateMetadata(...)).toEqual({});\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"localRuntimeShim behavior\", () => {\n  it(\"blocks fetch to configured prefixes\", async () => {\n    // mount shim in jsdom\n    // const res = await window.fetch(\"https://framer.com/edit/foo\");\n    // expect(res.status).toBe(204);\n  });\n\n  it(\"rewrites known remote asset urls to local mirror paths\", async () => {\n    // spy on original fetch\n    // await window.fetch(\"https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js\");\n    // expect(fetchSpy).toHaveBeenCalledWith(\"/mirror-assets/cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js\", undefined);\n  });\n\n  it(\"rewrites blocked script src assignments to inert data url\", () => {\n    // const script = document.createElement(\"script\");\n    // script.src = \"https://framer.com/edit/init.mjs\";\n    // expect(script.src).toContain(\"data:text/javascript\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"mirror route integration\", () => {\n  it(\"renders known mirrored route from real content\", async () => {\n    // use actual about/blog route from content/mirror-pages\n    // render(await Page({ params: Promise.resolve({ slug: [\"about\"] }) }))\n    // assert page text unique to file\n  });\n\n  it(\"renders home route from root mirror file\", async () => {\n    // render(await Page({ params: Promise.resolve({ slug: [] }) }))\n  });\n\n  it(\"404s for route without mirrored content\", async () => {\n    // expect(notFound).toHaveBeenCalled()\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"seo integration\", () => {\n  it(\"sitemap length matches mirror static params length\", () => {\n    // expect(sitemap().length).toBe(listMirrorStaticParams().length);\n  });\n\n  it(\"sitemap includes root and nested route\", () => {\n    // expect(urls).toContain(\"https://meanwhile.so\");\n    // expect(urls).toContain(\"https://meanwhile.so/about\");\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "describe(\"error ui integration\", () => {\n  it(\"reset button remains clickable in both error boundaries\", () => {\n    // render each boundary, click button, assert reset called\n  });\n});"
+      },
+      {
+        "language": "ts",
+        "code": "// vitest.config.ts\nimport { defineConfig } from \"vitest/config\";\nimport path from \"node:path\";\n\nexport default defineConfig({\n  test: {\n    environment: \"jsdom\",\n    setupFiles: [\"./test/setup.ts\"],\n  },\n  resolve: {\n    alias: {\n      \"@\": path.resolve(__dirname, \".\"),\n    },\n  },\n});"
+      },
+      {
+        "language": "ts",
+        "code": "// test/setup.ts\nimport \"@testing-library/jest-dom\";"
+      }
+    ]
+  },
+  "rawOutputPreview": "Findings below. Repo has **app code, near-zero test code**. Biggest gaps sit in `lib/mirror.ts:20-126`, route metadata/page logic in `app/[[...slug]]/page.tsx:11-53`, and metadata generators in `app/robots.ts:3-15`, `app/sitemap.ts:4-18`, `app/layout.tsx:7-47`.\n\n## 1. Untested functions and classes\n\n### `lib/mirror.ts`\nNo tests found for any of these functions.\n\n#### Gap: `normalizeSlug` — `lib/mirror.ts:20`\nRisk:\n- encoded path segments\n- empty segments\n- undefined slug\n\nTest skeleton:\n```ts\nimport { describe, it, expect } from \"vitest\";\n// import { normalizeSlug } from \"@/lib/mirror\"; // needs export or test via public API\n\ndescribe(\"normalizeSlug\", () => {\n  it(\"returns empty array for undefined slug\", () => {\n    // expect(normalizeSlug(undefined)).toEqual([]);\n  });\n\n  it(\"filters empty segments\", () => {\n    // expect(normalizeSlug([\"\", \"blog\", \"\", \"post\"])).toEqual([\"blog\", \"post\"]);\n  });\n\n  it(\"decodes url-encoded segments\", () => {\n    // expect(normalizeSlug([\"ai%20labs\", \"about%2Fteam\"])).toEqual([\"ai labs\", \"about/team\"]);\n  });\n});\n```\n\n#### Gap: `routeFromSlug` — `lib/mirror.ts:24`\nRisk:\n- home route handling\n- decoded slug join behavior\n\nTest skeleton:\n```ts\ndescribe(\"routeFromSlug\", () => {\n  it(\"returns root path for empty slug\", () => {\n    // expect(routeFromSlug([])).toBe(\"/\");\n  });\n\n  it(\"builds nested route from slug\", () => {\n    // expect(routeFromSlug([\"blog\", \"post\"])).toBe(\"/blog/post\");\n  });\n\n  it(\"uses decoded slug values\", () => {\n    // expect(routeFromSlug([\"ai%20labs\"])).toBe(\"/ai labs\");\n  });\n});\n```\n\n#### Gap: `fileFromSlug` — `lib/mirror.ts:29`\nRisk:\n- root path maps to `content/mirror-pages/index.html`\n- nested routes map to `.../index.html`\n\nTest skeleton:\n```ts\ndescribe(\"fileFromSlug\", () => {\n  it(\"maps empty slug to root index file\", () => {\n    // expect(fileFromSlug([])).toMatch(/content[\\\\/]+mirror-pages[\\\\/]+index\\.html$/);\n  });\n\n  it(\"maps nested slug to nested index file\", () => {\n    // expect(fileFromSlug([\"blog\"",
+  "rawOutputLength": 22134
+}
