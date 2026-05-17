@@ -47,28 +47,17 @@ a[data-framer-name="Logo"] .svgContainer {
 /* Navbar info alignment */
 [data-framer-name="Info"] {
   align-items: flex-start !important;
-  justify-content: flex-start !important;
 }
 
-[data-framer-name="Info"] > * {
+[data-framer-name="Info"] [data-framer-name="Location"],
+[data-framer-name="Info"] [data-framer-name="Date"] {
   align-self: flex-start !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
 }
 
-[data-framer-name="Info"] [data-framer-name="Location"],
-[data-framer-name="Info"] [data-framer-name="Date"] {
-  flex-shrink: 1 !important;
-  margin-left: 0 !important;
-  padding-left: 0 !important;
+[data-framer-name="Info"] [data-framer-name="Location"] :is(p, h1, h2, h3, h4, h5, h6),
+[data-framer-name="Info"] [data-framer-name="Date"] :is(p, h1, h2, h3, h4, h5, h6) {
   text-align: left !important;
-}
-
-[data-framer-name="Info"] [data-framer-name="Location"] :is(p, h1, h2, h3, h4, h5, h6, span),
-[data-framer-name="Info"] [data-framer-name="Date"] :is(p, h1, h2, h3, h4, h5, h6, span) {
-  text-align: left !important;
-}
-
-[data-framer-name="Info"] [class*="framer-"] {
-  justify-content: flex-start !important;
+  margin: 0 !important;
 }
