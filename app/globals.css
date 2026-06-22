@@ -52,12 +52,12 @@ a[data-framer-name="Logo"] .svgContainer {
 [data-framer-name="Info"] > :first-child {
   align-items: center !important;
   display: flex !important;
-  gap: 10px !important;
+  gap: 26px !important;
 }
 
 [data-framer-name="Info"] > [data-framer-name="Date"] {
   align-self: flex-start !important;
-  margin-left: 0 !important;
+  margin-left: -20px !important;
   padding-left: 0 !important;
 }
 
