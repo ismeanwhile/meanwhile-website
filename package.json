@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Next.js migration of the Meanwhile mirror.",
+  "engines": {
+    "node": ">=22.22.1"
+  },
   "scripts": {
     "dev": "next dev --webpack -p 3000",
     "build": "next build --webpack",
@@ -11,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:checks": "node scripts/check-portfolio-cms.mjs && node scripts/check-portfolio-clients.mjs && node scripts/check-ai-labs-hover.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-mirror-render.mjs && node scripts/audit-next-assets.js --self-test",
     "mirror:external": "node scripts/mirror-external.mjs",
     "audit": "node scripts/audit-next-assets.js",
     "prepare": "husky"

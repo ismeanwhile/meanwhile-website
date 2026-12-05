@@ -22,9 +22,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: page.title,
     description: page.description,
+    alternates: { canonical: page.route },
     openGraph: {
       title: page.title,
       description: page.description,
+      url: page.route,
       images: page.ogImage ? [page.ogImage] : undefined,
     },
     twitter: {
@@ -36,6 +38,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const mobileLinks = [
+  ["/", "Home"],
+  ["/work", "Work"],
+  ["/about", "About"],
+  ["/services", "Services"],
+  ["/ai-labs", "AI Labs"],
+  ["/blog", "Blog"],
+  ["/contact", "Contact"],
+];
+
 export default async function Page({ params }: PageProps) {
   const page = getMirrorPage((await params).slug);
 
@@ -44,10 +56,25 @@ export default async function Page({ params }: PageProps) {
   }
 
   return (
-    <div
-      data-next-mirror-route={page.route}
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: page.html }}
-    />
+    <>
+      <a className="mirror-skip-link" href="#page-content">
+        Skip to content
+      </a>
+      <details className="mirror-mobile-menu">
+        <summary aria-label="Navigation menu" />
+        <nav aria-label="Primary">
+          {mobileLinks.map(([href, label]) => (
+            <a key={href} href={href} aria-current={page.route === href ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </details>
+      <div
+        data-next-mirror-route={page.route}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: page.html }}
+      />
+    </>
   );
 }

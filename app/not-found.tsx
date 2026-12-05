@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div
+    <main
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -33,6 +33,6 @@ export default function NotFound() {
       >
         Back to Home
       </Link>
-    </div>
+    </main>
   );
 }

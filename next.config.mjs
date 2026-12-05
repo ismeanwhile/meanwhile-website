@@ -29,11 +29,7 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
-  reactStrictMode: true,
-  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.1.19"],
-  typescript: {
-    ignoreBuildErrors: false,
-  },
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {
     root: projectRoot,
   },
@@ -43,7 +39,47 @@ const nextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // Mirrored Framer modules are named like "Plus.js@0.0.57", which Next
+        // serves as application/octet-stream and browsers refuse to import.
+        // Only these two prefixes hold JavaScript; media lives elsewhere.
+        source: "/mirror-assets/:prefix(framer.com|framerusercontent.com/modules)/:path*",
+        headers: [{ key: "Content-Type", value: "application/javascript; charset=utf-8" }],
+      },
+      {
+        // Media paths are fingerprinted; the locally edited modules and CMS are not.
+        source: "/mirror-assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/mirror-assets/framerusercontent.com/:kind(sites|cms)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+      {
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
+  },
+  async redirects() {
+    return [
+      { source: "/work/dream-wedding", destination: "/work/pawws", permanent: true },
+      { source: "/work/theishu", destination: "/work/smart-farm-intelligence", permanent: true },
+    ];
+  },
+  // The mirrored Framer bundles post contact-form submissions to this path.
+  // Proxy it server-side so the form keeps working with `connect-src 'self'`.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/_blocked/api.framer.com/forms/v1/forms/:id/submit",
+          destination: "https://api.framer.com/forms/v1/forms/:id/submit",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

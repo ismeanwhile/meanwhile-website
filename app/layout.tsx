@@ -1,38 +1,30 @@
 import type { Metadata, Viewport } from "next";
 import { localRuntimeShim } from "@/lib/local-runtime-shim";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
+const siteDescription =
+  "Meanwhile is an Indonesian design and development studio for brand identities, websites, digital products, and AI automation.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "Meanwhile — Digital Innovation Partner",
-    template: "%s | Meanwhile",
-  },
-  description:
-    "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  // Mirrored pages already carry a fully-branded title, so no template suffix.
+  title: "Meanwhile | Design and Development Studio",
+  description: siteDescription,
+  // No `robots` here: pages are indexable by default, and declaring it would
+  // duplicate the noindex tag Next injects into the 404 page.
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
     siteName: "Meanwhile",
-    title: "Meanwhile — Digital Innovation Partner",
-    description:
-      "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
+    title: "Meanwhile | Design and Development Studio",
+    description: siteDescription,
   },
   twitter: {
     card: "summary_large_image",
-    site: "@meanwhile",
-    creator: "@meanwhile",
+    site: "@mnwhile_",
+    creator: "@mnwhile_",
   },
 };
 

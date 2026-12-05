@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -30,7 +30,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Checks
+        run: npm run test:checks
+
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://meanwhile.design
+          NEXT_PUBLIC_SITE_URL: https://meanwhile.studio
