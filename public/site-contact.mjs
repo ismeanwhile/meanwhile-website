@@ -1,4 +1,3 @@
-// MEANWHILE-Company-Profile.pdf, page 12. Email follows the website owner's update.
 export const contactEmail = "halo@meanwhile.biz.id";
 export const studioLocation = "West Java, Indonesia";
 export const studioOffice = {

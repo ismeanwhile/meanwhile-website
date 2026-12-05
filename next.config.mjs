@@ -3,28 +3,29 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
+// Every asset the site needs is mirrored under /public, so nothing may load from a third party.
+// Framer's runtime still requires 'unsafe-inline' and 'unsafe-eval' for scripts.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "worker-src 'self' blob:",
+].join("; ");
+
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://framer.com https://framerusercontent.com https://cdnjs.cloudflare.com",
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self' data:",
-      "img-src 'self' data: blob: https://framerusercontent.com",
-      "media-src 'self' blob:",
-      "connect-src 'self' https://framerusercontent.com https://framer.com",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "worker-src 'self' blob:",
-    ].join("; "),
-  },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
 ];
 
 const nextConfig = {
@@ -59,6 +60,12 @@ const nextConfig = {
         source: "/fonts/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // App-owned media keeps its file name when it is replaced, so it is cached for a day
+        // rather than forever: new artwork reaches returning visitors within 24 hours.
+        source: "/:folder(video|portfolio|assets|logo)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
     ];
   },
   async redirects() {
@@ -66,20 +73,6 @@ const nextConfig = {
       { source: "/work/dream-wedding", destination: "/work/pawws", permanent: true },
       { source: "/work/theishu", destination: "/work/smart-farm-intelligence", permanent: true },
     ];
-  },
-  // The mirrored Framer bundles post contact-form submissions to this path.
-  // Proxy it server-side so the form keeps working with `connect-src 'self'`.
-  async rewrites() {
-    return {
-      beforeFiles: [
-        {
-          source: "/_blocked/api.framer.com/forms/v1/forms/:id/submit",
-          destination: "https://api.framer.com/forms/v1/forms/:id/submit",
-        },
-      ],
-      afterFiles: [],
-      fallback: [],
-    };
   },
 };
 

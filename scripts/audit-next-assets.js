@@ -13,6 +13,7 @@ const scopedPrefixes = [
   "/video/",
   "/fonts/",
   "/logo/",
+  "/og/",
 ];
 
 const scopedRootFiles = new Set([

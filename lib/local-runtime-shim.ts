@@ -1,6 +1,43 @@
 // Loaded before Framer; localize legacy assets and bridge its DOM to Next.
 export const localRuntimeShim = `
 (() => {
+  const root = document.documentElement;
+  const desktop = matchMedia("(min-width: 1200px)");
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+  const themeButton = "nav button[aria-label='Dark mode']";
+  const syncThemeButtons = () => {
+    const pressed = String(root.getAttribute("toggle-theme") === "dark");
+    document.querySelectorAll(themeButton).forEach((button) => {
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    });
+  };
+  let choice;
+  try { choice = localStorage.getItem("theme"); } catch {}
+  const syncTheme = () => {
+    const theme = choice === "dark" || choice === "light" ? choice
+      : ((location.pathname === "/" && desktop.matches) || prefersDark.matches ? "dark" : "light");
+    if (root.getAttribute("toggle-theme") === theme) return;
+    root.setAttribute("toggle-theme", theme);
+    document.body?.setAttribute("toggle-theme", theme);
+    syncThemeButtons();
+    dispatchEvent(new Event("themeChange"));
+  };
+  const toggleTheme = () => {
+    choice = root.getAttribute("toggle-theme") === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", choice); } catch {}
+    syncTheme();
+  };
+  // Set the palette before first paint; mounted Framer switches only reflect it.
+  syncTheme();
+  desktop.addEventListener("change", syncTheme);
+  prefersDark.addEventListener("change", syncTheme);
+  addEventListener("toggle-theme", toggleTheme);
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("nav button[aria-label='Dark mode']")) {
+      toggleTheme();
+    }
+  }, true);
+
   const rewrites = [
     ["https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js", "/mirror-assets/cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js"],
     ["https://unpkg.com/", "/mirror-assets/unpkg.com/"],
@@ -56,7 +93,8 @@ export const localRuntimeShim = `
     if (content) {
       content.id = "page-content";
       content.tabIndex = -1;
-      if (!content.querySelector("main")) content.setAttribute("role", "main");
+      if (content.querySelector("main, [role='main']")) content.removeAttribute("role");
+      else content.setAttribute("role", "main");
     }
     document.querySelectorAll("footer a[href]:not([aria-label]):is([data-framer-name='services'], [data-framer-name='ai labs'])").forEach((link) => {
       link.setAttribute("aria-label", link.dataset.framerName === "services" ? "Services" : "AI Labs");
@@ -71,6 +109,7 @@ export const localRuntimeShim = `
       btn.setAttribute("aria-label", "Dark mode");
     });
     document.querySelectorAll(tableWrapper).forEach((table) => { table.tabIndex = 0; });
+    syncThemeButtons();
     syncVariants();
   };
 
@@ -211,7 +250,7 @@ export const localRuntimeShim = `
   reducedMotion.addEventListener("change", updateVideos);
   document.addEventListener("visibilitychange", updateVideos);
 
-  const parts = "[data-framer-root], header, footer, " + tableWrapper + ", " + decorativeVideo;
+  const parts = "[data-framer-root], main, [role='main'], header, footer, " + tableWrapper + ", " + decorativeVideo;
   const changedPart = (node) =>
     node instanceof Element && (node.matches(parts) || node.querySelector(parts));
   let frame = 0;

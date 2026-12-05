@@ -8,7 +8,6 @@ const eslintConfig = [
       "out/**",
       "public/mirror-assets/**",
       "content/mirror-pages/**",
-      "scripts/**",
       "next-env.d.ts",
       "tsconfig.tsbuildinfo",
     ],

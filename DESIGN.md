@@ -1,6 +1,6 @@
 # Design System & Art Direction
 
-This document defines the visual direction, tokens, typography, theme behavior, and portfolio presentation rules derived from the site's visible assets, `app/globals.css`, `public/portfolio/gallery.json`, `public/portfolio/clients.mjs`, and the mirrored Framer runtime.
+This document defines the visual direction, tokens, typography, theme behavior, and portfolio presentation rules derived from the site's visible assets, `app/globals.css`, `public/portfolio/gallery.json`, `public/portfolio/clients.mjs`, and the mirrored Framer runtime. Mirrored pages inline the plain CSS overrides through `lib/document.ts`; Tailwind is not a dependency.
 
 ## Art Direction
 
@@ -34,13 +34,13 @@ Self-hosted font assets live in `public/` and `public/fonts/poppins/` so pages n
 
 ## Theme System & Header Identity
 
-Theme switching is controlled dynamically by the mirrored Framer runtime (`script_main.DDZ_UIif.mjs`) and styled by both mirrored CSS and `app/globals.css`:
+`lib/local-runtime-shim.ts` controls theme choice. The mirrored Framer runtime renders the switch and reflects the active theme.
 
-1. **Initialization & Persistence:** On load, the runtime reads `localStorage.getItem("theme")`; when unset, it checks the toggle component's `defaultTheme` (`"light"` or `"dark"`, otherwise resolving `matchMedia("(prefers-color-scheme: dark)")`).
-2. **Attribute & Style Injection:** It sets `toggle-theme="light" | "dark"` on `<html>` and `<body>`, extracts `@media (prefers-color-scheme: dark)` stylesheet rules into a runtime `<style id="toggle-theme">` tag scoped to `body[toggle-theme="light"]` / `body[toggle-theme="dark"]`, and dispatches a `themeChange` event.
+1. **Initialization & Persistence:** The inline shim applies the saved `light` or `dark` choice from `localStorage.theme` before Framer mounts. Without a saved choice, the desktop homepage starts dark and other views follow `prefers-color-scheme`.
+2. **Attributes & Styles:** The shim sets `toggle-theme` on `<html>`; the HTML document copies the initial choice to `<body>`. `app/globals.css` uses the root attribute for color tokens and `color-scheme`. Mounted switches listen for `themeChange` and reflect the choice through `aria-pressed`.
 3. **Navbar Overrides (`app/globals.css`):**
-   - Desktop/tablet navbar logo renders `/logo/logo+text+putih.svg` scaled `1.6x` from `left center`, darkened via `filter: brightness(var(--navbar-logo-brightness, 0.05))` in light mode and `1` in dark mode.
-   - Mobile (`<= 809.98px`) switches to `/logo/logo icon +hitam.svg` (light) or `/logo/logo icon +putih.svg` (dark) without scaling or brightness filters.
+   - Desktop with a mouse (`>= 1200px`) retains the `/logo/logo+text+putih.svg` wordmark scaled `1.6x` from `left center`.
+   - Viewports under `1200px` and touch-first devices (including wide tablets) use `/logo/logo icon +putih.svg` in a `37px × 37px` box without scaling, leaving room for the navigation links and theme switch. Both assets use `brightness(0.05)` in light mode and `brightness(1)` in dark mode.
    - Clock labels use `font-variant-numeric: tabular-nums` and `--navbar-clock` (`#2f6300` light, `#7dff12` dark).
 
 ## Layout, Breakpoints & Motion
@@ -49,6 +49,7 @@ Theme switching is controlled dynamically by the mirrored Framer runtime (`scrip
   - **Desktop:** `>= 1200px`
   - **Tablet:** `810px` to `1199.98px`
   - **Mobile:** `<= 809.98px`
+- **Homepage opening:** The wordmark appears, holds briefly, then eases into its final position as the hero copy enters. The backdrop is already in place: the poster is visible from first paint and the video plays when ready, independently of the wordmark.
 - **Hero reel:** Below `1200px`, the video fills the intro from the navbar to the divider above the wordmark. Use `object-fit: cover` to keep its proportions.
 - **Responsive `.ssr-variant` isolation:** Framer renders separate header/footer breakpoint wrappers. `lib/local-runtime-shim.ts` (`syncVariants`) sets `inert = getComputedStyle(variant).display === "none"` across breakpoint transitions.
 - **Accessibility & Touch:**

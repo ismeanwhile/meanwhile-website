@@ -36,4 +36,10 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://meanwhile.studio
+          NEXT_PUBLIC_SITE_URL: https://meanwhile.biz.id
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Playwright E2E
+        run: npm run test:e2e

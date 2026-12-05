@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { cache } from "react";
 
 const contentRoot = path.join(process.cwd(), "content", "mirror-pages");
 
@@ -8,7 +7,7 @@ export type MirrorRouteParams = {
   slug?: string[];
 };
 
-type MirrorPage = {
+export type MirrorPage = {
   route: string;
   html: string;
   title: string;
@@ -84,6 +83,23 @@ function cleanHeadForRuntime(head: string): string {
     .replace(/<script\b[^>]*contentsquare[\s\S]*?<\/script>/gi, "");
 }
 
+const publicRoot = path.join(process.cwd(), "public");
+
+/**
+ * Framer declares every weight of every family it knows about, but only the fonts this site
+ * actually uses were mirrored. A @font-face whose files are all missing can only ever fail to
+ * load, so it is dropped instead of being shipped in every page.
+ */
+function pruneUnavailableFonts(html: string): string {
+  return html.replace(/@font-face\s*\{([^{}]*)\}/g, (block, body: string) => {
+    const local = [...body.matchAll(/url\(\s*["']?(\/[^"')]+)["']?\s*\)/g)];
+    const loadable = local.some((match) =>
+      fs.existsSync(path.join(publicRoot, match[1]!.split(/[?#]/)[0]!)),
+    );
+    return local.length > 0 && !loadable ? "" : block;
+  });
+}
+
 const namedEntities: Record<string, string> = {
   amp: "&",
   lt: "<",
@@ -145,34 +161,49 @@ function normalizeRuntimeHtml(html: string, route: string): string {
 
 const footerLabels = { services: "Services", "ai labs": "AI Labs" } as const;
 
-function restoreSemantics(html: string, route: string): string {
-  return html
-    .replace(
-      /<div data-framer-root\b/,
-      `<div data-framer-root id="page-content" tabindex="-1"${route.startsWith("/blog") ? "" : ' role="main"'}`,
-    )
-    .replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/g, (footer) =>
-      footer
-        // ponytail: strip unused social slots by their exported classes until snapshots are regenerated.
-        .replace(
-          /<!--\$--><a class="(?:framer-1qc49kj|framer-szo26r)\b(?![^>]*\shref=)[^>]*>[\s\S]*?<\/a><!--\/\$-->/g,
-          "",
-        )
-        .replace(
-          /<a\b(?=[^>]*\shref=)(?![^>]*\saria-label=)[^>]*\bdata-framer-name="(services|ai labs)"[^>]*>/g,
-          (tag, name: keyof typeof footerLabels) =>
-            tag.replace(/>$/, ` aria-label="${footerLabels[name]}">`),
-        ),
-    )
-    .replace(
-      /<a(?=[^>]*class="[^"]*\bframer-gZ0X5\b)(?=[^>]*href="\/work")/g,
-      '<a aria-label="View all projects"',
-    )
-    .replace(/<button(?=[^>]*\saria-pressed=)/g, '<button aria-label="Dark mode"')
-    .replace(
-      /<figure class="framer-text framer-table-wrapper">/g,
-      '<figure class="framer-text framer-table-wrapper" tabindex="0">',
-    );
+function restoreSemantics(html: string): string {
+  const nativeMain = /<main(?=[\s>])/.test(html);
+  return (
+    html
+      .replace(
+        /<div data-framer-root\b/,
+        `<div data-framer-root id="page-content" tabindex="-1"${nativeMain ? "" : ' role="main"'}`,
+      )
+      .replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/g, (footer) =>
+        footer
+          // ponytail: strip unused social slots by their exported classes until snapshots are regenerated.
+          .replace(
+            /<!--\$--><a class="(?:framer-1qc49kj|framer-szo26r)\b(?![^>]*\shref=)[^>]*>[\s\S]*?<\/a><!--\/\$-->/g,
+            "",
+          )
+          .replace(
+            /<a\b(?=[^>]*\shref=)(?![^>]*\saria-label=)[^>]*\bdata-framer-name="(services|ai labs)"[^>]*>/g,
+            (tag, name: keyof typeof footerLabels) =>
+              tag.replace(/>$/, ` aria-label="${footerLabels[name]}">`),
+          ),
+      )
+      .replace(
+        /<a(?=[^>]*class="[^"]*\bframer-gZ0X5\b)(?=[^>]*href="\/work")/g,
+        '<a aria-label="View all projects"',
+      )
+      .replace(/<button\b[^>]*\saria-pressed="false"[^>]*>/g, (tag) =>
+        tag
+          .replace("<button", '<button aria-label="Dark mode"')
+          .replace('aria-pressed="false"', 'aria-pressed="true"'),
+      )
+      // ponytail: match the exported FAQ row and RichText until snapshots can be regenerated.
+      .replace(
+        /(<div class="[^"]*\bframer-so486c\b[^>]*\bdata-framer-name="[^"]* (Closed|Opened)"[^>]*)( tabindex="0")(>[\s\S]*?<div class="framer-qq5cru"[^>]*)(>\s*<p\b[^>]*>([\s\S]*?)<\/p>)/g,
+        (_block, row, state, _tab, question, content, text) => {
+          const label = text.replace(/<[^>]*>/g, "").replaceAll('"', "&quot;");
+          return `${row} tabindex="-1"${question} role="button" tabindex="0" aria-label="${label}" aria-expanded="${state === "Opened"}" aria-disabled="true"${content}`;
+        },
+      )
+      .replace(
+        /<figure class="framer-text framer-table-wrapper">/g,
+        '<figure class="framer-text framer-table-wrapper" tabindex="0">',
+      )
+  );
 }
 
 function deferOffscreenMedia(html: string, route: string): string {
@@ -201,8 +232,8 @@ function deferOffscreenMedia(html: string, route: string): string {
   );
 }
 
-// The layout installs the runtime shim before Framer executes.
-export const getMirrorPage = cache((slug?: string[]): MirrorPage | null => {
+// Documents are assembled once per route at build time, not rendered by React.
+export function getMirrorPage(slug?: string[]): MirrorPage | null {
   const file = fileFromSlug(slug);
   const source = file ? readHtml(file) : null;
 
@@ -225,14 +256,16 @@ export const getMirrorPage = cache((slug?: string[]): MirrorPage | null => {
   return {
     route,
     html: deferOffscreenMedia(
-      restoreSemantics(normalizeRuntimeHtml(`${cleanHeadForRuntime(head)}${body}`, route), route),
+      restoreSemantics(
+        normalizeRuntimeHtml(pruneUnavailableFonts(`${cleanHeadForRuntime(head)}${body}`), route),
+      ),
       route,
     ),
     title: decodeEntities(rawTitle),
     description: description || undefined,
     ogImage: ogImage ? resolveRelativeUrl(ogImage, route) : undefined,
   };
-});
+}
 
 /**
  * List all mirror pages for static generation.

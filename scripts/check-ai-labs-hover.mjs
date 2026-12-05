@@ -17,18 +17,20 @@ assert.match(
   "Ticker copies must allow pointer hover",
 );
 
-for (const [label, file, frame] of [
-  ["UI/UX", "ui-ux", "1h1o4x3"],
-  ["Motion", "motion", "hp1cqe"],
-  ["Visual", "visual", "fu48ev"],
-  ["Sound", "sound", "8d9dxm"],
+for (const [label, file, frame, originalWidth, originalHeight] of [
+  ["UI/UX", "ui-ux", "1h1o4x3", 1670, 941],
+  ["Motion", "motion", "hp1cqe", 1670, 942],
+  ["Visual", "visual", "fu48ev", 1671, 941],
+  ["Sound", "sound", "8d9dxm", 1671, 941],
 ]) {
-  const src = `/assets/${file}-crop.png`;
+  const src = `/assets/${file}-crop.webp`;
   const image = await readFile(new URL(`../public${src}`, import.meta.url));
-  const original = await readFile(new URL(`../public/assets/${file}.png`, import.meta.url));
-  const width = image.readUInt32BE(16);
-  const height = image.readUInt32BE(20);
-  assert(width < original.readUInt32BE(16) && height < original.readUInt32BE(20), label);
+  assert.equal(image.toString("ascii", 8, 16), "WEBPVP8L", `${label}: lossless WebP`);
+  assert.equal(image[20], 0x2f, `${label}: lossless header`);
+  const size = image.readUInt32LE(21);
+  const width = (size & 0x3fff) + 1;
+  const height = ((size >>> 14) & 0x3fff) + 1;
+  assert(width < originalWidth && height < originalHeight, label);
   const frames = [
     ...html.matchAll(
       new RegExp(`(<div class="framer-${frame}"[^>]*>)[\\s\\S]*?(<img\\b[^>]*>)`, "g"),

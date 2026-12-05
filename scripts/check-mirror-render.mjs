@@ -24,6 +24,12 @@ for (const { slug } of routes) {
   const page = getMirrorPage(slug);
   assert.ok(page?.title && page?.description, `${slug.join("/")}: missing metadata`);
   const { route, html } = page;
+  const ogImage = page.ogImage ?? "/og/meanwhile.jpg";
+  assert.ok(ogImage.startsWith("/") && !ogImage.startsWith("//"), `${route}: local OG image`);
+  assert.ok(
+    existsSync(new URL(`../public${ogImage}`, import.meta.url)),
+    `${route}: missing ${ogImage}`,
+  );
   assert.match(html, /id="page-content" tabindex="-1"/, route);
   assert.ok(
     [...html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)].some(([nav]) =>
@@ -67,6 +73,15 @@ for (const { slug } of routes) {
     assert.match(html, /<a aria-label="View all projects"[^>]*class="framer-gZ0X5\b/, route);
   }
   if (route === "/") {
+    assert.equal(
+      [
+        ...html.matchAll(
+          /data-framer-name="Question"[^>]*role="button" tabindex="0" aria-label="[^"<>]+" aria-expanded="false"/g,
+        ),
+      ].length,
+      18,
+      "Each FAQ question is its own focusable control before Framer mounts",
+    );
     const firstPhrases = [
       ...html.matchAll(/<h2 class="mirror-hero-cycle-first"[^>]*>([^<]+)<\/h2>/g),
     ];
@@ -82,6 +97,27 @@ for (const { slug } of routes) {
     const readModule = (url) => readFileSync(new URL(`../public${url}`, import.meta.url), "utf8");
     assert.ok(readModule(main).includes(`import(\`./${preload.split("/").at(-1)}\`)`));
     const home = readModule(preload.split("?")[0]);
+    const appearance = html.match(/id="__framer__appearAnimationsContent"[^>]*>([^<]+)<\/script>/);
+    assert.ok(appearance, "Home must include the first-paint animation timeline");
+    const effects = JSON.parse(appearance[1]);
+    for (const [title, wordmark, words] of [
+      ["2xxdw2", "1nbr0fn", "gr659c"],
+      ["1hz1cxc", "1x9xeoh", "hp7vem"],
+    ]) {
+      const start = effects[title].default;
+      const move = effects[wordmark].default;
+      const travel = move.animate.transition;
+      const reveal = effects[words].default.animate.transition;
+      assert.ok(start.initial.y < 0 && start.animate.transition.duration >= 1);
+      assert.ok(move.initial.y < 0 && move.initial.scale < 1);
+      assert.equal(move.animate.y, 0);
+      assert.equal(move.animate.scale, 1);
+      assert.ok(travel.delay - start.animate.transition.duration >= 0.4, "Readable opening hold");
+      assert.ok(travel.duration >= 1, "Wordmark must not snap into place");
+      assert.ok(reveal.delay > travel.delay && reveal.delay < travel.delay + travel.duration);
+      assert.ok(reveal.delay <= 2.2, "Hero copy must not wait for the full opening");
+      assert.ok(home.includes(`damping:60,delay:${reveal.delay},mass:1,stiffness:300`));
+    }
     assert.equal(home.split("d(It,{").length - 1, 2, "Both hero variants must use Staggered Cycle");
     for (const first of ["AI DESIGN.", "UI/UX."]) {
       assert.ok(home.includes(`text:\`${first}, STRATEGY., MOTION., BRANDING.\``));
