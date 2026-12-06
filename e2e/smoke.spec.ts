@@ -51,3 +51,57 @@ test("theme toggle and skip link work", async ({ page }) => {
   await skipLink.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
+
+test("contact dropdowns keep native selection and validation", async ({ page }) => {
+  const fields = [
+    { name: "purpose", initial: "", value: "Branding", required: true },
+    { name: "reference", initial: "Select", value: "Word Of Mouth", required: false },
+  ];
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/contact");
+    await expect(page.locator("html")).toHaveAttribute("toggle-theme", colorScheme);
+    const customPicker = await page.evaluate(
+      () => CSS.supports("appearance", "base-select") && CSS.supports("selector(::picker(select))"),
+    );
+
+    for (const { name, initial, value, required } of fields) {
+      const selector = `select[name="${name}"]`;
+      const field = page.locator(selector);
+      await expect(field).toHaveValue(initial);
+      await expect(field).toHaveJSProperty("required", required);
+      await expect(field).toHaveCSS("appearance", customPicker ? "base-select" : "none");
+      await expect(field).toHaveCSS("min-height", "44px");
+      await expect(field).toHaveCSS(
+        "color",
+        colorScheme === "dark" ? "rgb(189, 189, 189)" : "rgb(82, 82, 82)",
+      );
+
+      if (customPicker) {
+        const open = page.locator(`${selector}:open`);
+        await field.press("Space");
+        await expect(open).toHaveCount(1);
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Escape");
+        await expect(open).toHaveCount(0);
+        await expect(field).toBeFocused();
+        await expect(field).toHaveValue(initial);
+
+        await field.press("Space");
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Enter");
+        await expect(open).toHaveCount(0);
+      } else {
+        await field.selectOption(value);
+      }
+
+      await expect(field).toHaveValue(value);
+      expect(
+        await field.evaluate((element: HTMLSelectElement) =>
+          new FormData(element.form!).get(element.name),
+        ),
+      ).toBe(value);
+    }
+  }
+});
