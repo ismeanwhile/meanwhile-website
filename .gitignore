@@ -65,6 +65,30 @@ mirror-localize-report.json
 *-console-errors.txt
 meanwhile-*.png
 meanwhile-*.jpeg
+navbar-*.png
+site-running.png
 meanwhile-source.html
 raw-index.html
 githubtoken.md
+# Local image-editing scratch directories
+.shots/
+.shots12/
+.src12/
+.pdfimg/
+.pdf6/
+.crops/
+
+# Private source material (not website documentation)
+/docs/MEANWHILE_Brand_Operating_System.md
+/docs/MEANWHILE-Company-Profile.pdf
+/docs/Portfolio_M_Bintang_Fadlillah_2026.pdf
+
+# Local agent/tooling state
+/.claude/*
+!/.claude/launch.json
+.ruvector/
+ruvector.db
+swarm/
+.claude-flow/
+.swarm/
+skills-lock.json

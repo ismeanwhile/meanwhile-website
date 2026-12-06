@@ -1,0 +1,255 @@
+{
+  "up-and-release": [
+    {
+      "slot": 1,
+      "file": "/portfolio/up-and-release-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Up&Release homepage hero displaying white-label agency positioning and primary navigation",
+      "caption": "Landing hero framing white-label capacity for digital agencies with high-contrast lime surface."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/up-and-release-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Up&Release wholesale pricing comparison matrix across Microsite, Advanced Site, and Custom Web App tiers",
+      "caption": "Modular wholesale pricing matrix comparing base stack specs across three project tiers."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/up-and-release-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Up&Release agency capability grid paired with mobile responsive hero viewport",
+      "caption": "Agency capabilities grid paired with the mobile entry layout and language switcher."
+    }
+  ],
+  "veo-pos": [
+    {
+      "slot": 1,
+      "file": "/portfolio/veo-pos-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Veo POS homepage hero introducing simplified cashiering and interactive F&B register preview",
+      "caption": "Storefront hero introducing the live F&B point-of-sale preview above the fold."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/veo-pos-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Veo POS laundry register workspace showing per-kilo service cards, active cart, and QRIS toast alert",
+      "caption": "Interactive laundry register state with category filters, order total, and live QRIS sync."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/veo-pos-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Veo POS shift cash-control modules alongside the mobile retail grocery cashier screen",
+      "caption": "Shift cash reconciliation workflow paired with the mobile retail grocery cashier mode."
+    }
+  ],
+  "aruna-travel": [
+    {
+      "slot": 1,
+      "file": "/portfolio/aruna-travel-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Aruna Travel split-screen homepage dividing Travel Design and Retreats entry paths",
+      "caption": "Dual-path arrival experience separating bespoke Travel Design from curated Retreats."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/aruna-travel-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Aruna Travel upcoming retreat experiences editorial card grid with dates and destinations",
+      "caption": "Editorial retreat catalog displaying multi-date Bali and Korea departures."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/aruna-travel-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Aruna Travel desktop waterfall retreats hero paired with mobile Bali retreat detail view",
+      "caption": "Transformative retreats desktop portal paired with the mobile itinerary arrival view."
+    }
+  ],
+  "pawws": [
+    {
+      "slot": 1,
+      "file": "/portfolio/pawws-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "PAWWS desktop home with four illustrated dogs, oversized lettering and a floating navigation bar",
+      "caption": "Four characters share the landing scene against a lime sky and hand-drawn lettering."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/pawws-g2.jpg",
+      "mode": "hero_browser",
+      "alt": "PAWWS collection carousel with a mint-framed character in focus and four neighboring designs",
+      "caption": "The carousel brings one character forward while keeping neighboring designs in view."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/pawws-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "PAWWS desktop illustration process beside the mobile preview of character #3884 and its traits",
+      "caption": "The desktop process page explains the shared canvas. On mobile, a tap opens a character and its traits."
+    }
+  ],
+  "kala-the-brand": [
+    {
+      "slot": 1,
+      "file": "/portfolio/kala-the-brand-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "KALA New Tides Collection campaign hero banner on coastal water-sports storefront",
+      "caption": "New Tides Collection storefront hero built around coastal campaign photography."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/kala-the-brand-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "KALA collection catalog with active color swatch filter popover over swimwear product cards",
+      "caption": "Catalog collection view with interactive color-swatch filtering across swimwear pieces."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/kala-the-brand-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "KALA Falda Sarong product detail page paired with mobile colorway switch and checkout view",
+      "caption": "Product detail layout paired with mobile colorway variant selection and Shop Pay flow."
+    }
+  ],
+  "launchy": [
+    {
+      "slot": 1,
+      "file": "/portfolio/launchy-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Launchy editorial homepage featuring serif headline, newsletter signup, and industry reader logos",
+      "caption": "Publication homepage centered on subscriber signup and institutional reader proof."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/launchy-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Launchy Insights directory with active Cryptopedia tag filter over research cards",
+      "caption": "Insights knowledge base filtered by Cryptopedia research tags and publication dates."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/launchy-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Launchy Hyperliquid HIP-3 research report with outline rail paired with mobile newsletter tag archive",
+      "caption": "Longform HIP-3 research report paired with the mobile topic-filtered newsletter archive."
+    }
+  ],
+  "smart-farm-intelligence": [
+    {
+      "slot": 1,
+      "file": "/portfolio/smart-farm-intelligence-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Smart Farm Intelligence desktop light-mode Smart Count workspace with state timeline, camera viewport, and validation controls",
+      "caption": "Smart Count workspace tracking capture, counting progress, and operator validation."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/smart-farm-intelligence-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Smart Farm Intelligence four-pen count breakdown in light mode highlighting low-confidence alert in Sekat D",
+      "caption": "Four-pen count breakdown showing drift tolerance and a low-confidence flag on Sekat D."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/smart-farm-intelligence-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Smart Count workspace in light mode beside the mobile detection log and session registration confirmation",
+      "caption": "Smart Count beside the mobile detection log and registration confirmation."
+    }
+  ],
+  "kalcer-padel": [
+    {
+      "slot": 1,
+      "file": "/portfolio/kalcer-padel-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Kalcer Padel 3D motion hero framing racket emblem and direct Reserve Now booking call to action",
+      "caption": "3D motion hero setting club identity with direct entry into court reservations."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/kalcer-padel-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Kalcer Padel indoor and VIP court catalog showing hourly IDR pricing and amenity checklists",
+      "caption": "Court catalog displaying indoor specifications, lighting amenities, and transparent hourly rates."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/kalcer-padel-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Kalcer Padel interactive hourly slot selector and summary paired with mobile indoor court card",
+      "caption": "Reservation demo showing time-slot selection and a mobile court details card."
+    }
+  ],
+  "thawaf": [
+    {
+      "slot": 1,
+      "file": "/portfolio/thawaf-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Thawaf landing hero introducing the Hajj and Umrah companion app with live Qibla and SOS shortcuts",
+      "caption": "Crimson landing hero previewing live prayer times, Qibla compass, and store downloads."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/thawaf-g2.jpg",
+      "mode": "angled_feature",
+      "alt": "Thawaf interactive feature tabs highlighting panic button, prayer alerts, gamification, and landmark guides",
+      "caption": "Interactive feature tabs organizing Ibadah support, panic alerts, and transit tools."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/thawaf-g3.jpg",
+      "mode": "desktop_phone_pair",
+      "alt": "Thawaf mobile app gallery showcase paired with the responsive mobile landing view",
+      "caption": "In-app prayer and dua screen showcase paired with the responsive mobile arrival page."
+    }
+  ],
+  "olwire": [
+    {
+      "slot": 1,
+      "file": "/portfolio/olwire-g1.jpg",
+      "mode": "hero_browser",
+      "alt": "Olwire waitlist web page highlighting chat-first expense tracking, asset totals, and monthly breakdown",
+      "caption": "Waitlist launch page demonstrating chat-speed expense parsing and net-worth overview."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/olwire-g2.jpg",
+      "mode": "mobile_trio",
+      "alt": "Three Olwire iOS app screens showing onboarding, opening balance import, and live voice expense logging",
+      "caption": "End-to-end mobile flow: welcome entry, multi-source balance setup, and voice-note parsing."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/olwire-g3.jpg",
+      "mode": "mobile_duo_angled",
+      "alt": "Close-up angled pair of Olwire voice expense transcription and quick balance setup screens",
+      "caption": "Live voice transcription parsing expenses beside zero-credential bank screenshot setup."
+    }
+  ],
+  "rvisualautomation": [
+    {
+      "slot": 1,
+      "file": "/portfolio/rvisualautomation-g1.jpg",
+      "mode": "desktop_app_window",
+      "alt": "rVisualautomation full broadcast console displaying media library, dual program monitors, live WhatsApp queue, and telemetry",
+      "caption": "Main operator workstation uniting dual monitors, WhatsApp listener queue, and encoder health."
+    },
+    {
+      "slot": 2,
+      "file": "/portfolio/rvisualautomation-g2.jpg",
+      "mode": "console_duo",
+      "alt": "rVisualautomation live studio mixer with SMPTE bars and audio faders paired with multi-platform encoder settings",
+      "caption": "Live output mixer with hardware faders layered over multi-platform stream and AI budget controls."
+    },
+    {
+      "slot": 3,
+      "file": "/portfolio/rvisualautomation-g3.jpg",
+      "mode": "angled_app_window",
+      "alt": "rVisualautomation node-based automation graph routing voice commands into scene switches and highlight clips",
+      "caption": "Visual automation graph routing voice triggers through AI decision nodes to broadcast switches."
+    }
+  ]
+}

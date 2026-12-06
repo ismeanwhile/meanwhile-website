@@ -14,12 +14,29 @@ const REQUEST_HEADERS = {
   "accept-language": "en-US,en;q=0.9",
 };
 
-const TARGETS = [
-  "https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js",
-  "https://framer.com/m/phosphor-icons/ArrowRight.js@0.0.57",
-  "https://framer.com/m/phosphor-icons/Plus.js@0.0.57",
+// Phosphor icon stubs the bundle imports dynamically, keyed by icon name.
+// Each stub re-exports from framerusercontent.com/modules; mirror those too.
+const PHOSPHOR_ICONS = [
+  "ArrowRight",
+  "ArrowUpRight",
+  "House",
+  "Minus",
+  "Play",
+  "Plus",
+  "Timer",
+  "TwitterLogo",
+];
+
+const PHOSPHOR_MODULES = [
   "https://framerusercontent.com/modules/K3PeUzM4qhL5IiaYcDem/hZzGgUtf1YrXicbBr18G/ArrowRight.js",
   "https://framerusercontent.com/modules/UNPG3iwXt5YFeGPtdi5q/lKaDyVE0x2GxE7FzUOn3/Plus.js",
+  "https://framerusercontent.com/modules/Qz0cG2CYESq8bD1lRMUg/CwE7FW82iVtnfww1uJUE/Timer.js",
+];
+
+const TARGETS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js",
+  ...PHOSPHOR_ICONS.map((icon) => `https://framer.com/m/phosphor-icons/${icon}.js@0.0.57`),
+  ...PHOSPHOR_MODULES,
   "https://framerusercontent.com/cms/JqFk5a0UNwcOSf5naKjb/lmZLt171xc4RjLgRbS5W/qOQe0xwFx-indexes-default-0.framercms",
   "https://framerusercontent.com/cms/JqFk5a0UNwcOSf5naKjb/lmZLt171xc4RjLgRbS5W/qOQe0xwFx-chunk-default-0.framercms",
 ];
