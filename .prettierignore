@@ -15,5 +15,10 @@ package-lock.json
 *.tsbuildinfo
 next-env.d.ts
 
-# Internal documentation kept verbatim
-docs/
+# Local inputs and reports, not project documentation
+/.claude/*
+!/.claude/launch.json
+/docs/MEANWHILE_Brand_Operating_System.md
+/test-results/
+/playwright-report/
+

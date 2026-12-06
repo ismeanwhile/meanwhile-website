@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Next.js migration of the Meanwhile mirror.",
+  "engines": {
+    "node": ">=22.22.1"
+  },
   "scripts": {
     "dev": "next dev --webpack -p 3000",
     "build": "next build --webpack",
@@ -11,27 +14,27 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:checks": "node scripts/check-portfolio-cms.mjs && node scripts/check-blog-cms.mjs && node scripts/check-portfolio-clients.mjs && node scripts/check-ai-labs-hover.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-mirror-render.mjs && node scripts/audit-next-assets.js --self-test",
     "mirror:external": "node scripts/mirror-external.mjs",
     "audit": "node scripts/audit-next-assets.js",
+    "test:e2e": "playwright test",
     "prepare": "husky"
   },
   "dependencies": {
-    "next": "^16.2.2",
+    "next": "^16.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^16.2.2",
+    "eslint-config-next": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.4",
-    "postcss": "^8.5.0",
     "prettier": "^3.8.3",
-    "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"
   }
 }

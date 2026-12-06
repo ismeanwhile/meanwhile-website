@@ -1,39 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { localRuntimeShim } from "@/lib/local-runtime-shim";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
+// Mirrored pages are assembled by app/[[...slug]]/route.ts and never pass through this layout.
+// It only wraps the pages Next.js renders itself: the 404 page and the error boundaries.
+const siteDescription =
+  "Meanwhile is an Indonesian design and development studio for brand identities, websites, digital products, and AI automation.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "Meanwhile — Digital Innovation Partner",
-    template: "%s | Meanwhile",
-  },
-  description:
-    "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName: "Meanwhile",
-    title: "Meanwhile — Digital Innovation Partner",
-    description:
-      "Meanwhile is a digital innovation partner helping businesses design, build, automate, and optimize premium digital experiences, products, systems, and creative content.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@meanwhile",
-    creator: "@meanwhile",
-  },
+  title: "Page not found | Meanwhile",
+  description: siteDescription,
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
@@ -48,15 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head suppressHydrationWarning>
-        <script
-          id="local-runtime-shim"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: localRuntimeShim }}
-        />
-      </head>
-      <body suppressHydrationWarning>{children}</body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }
