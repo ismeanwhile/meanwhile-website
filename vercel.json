@@ -1,0 +1,8 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "review/production-base": false,
+      "chore/production-readiness": false
+    }
+  }
+}
